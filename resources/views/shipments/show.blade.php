@@ -208,7 +208,7 @@
                 </div>
 
                 {{-- Map Container --}}
-                <div id="shipment-map" class="w-full border border-slate-200"></div>
+                <div id="shipment-map" style="height: 440px; min-height: 440px;" class="w-full border border-slate-200 rounded-xl shadow-inner"></div>
             </div>
 
             {{-- Cargo Specifications & Items --}}
@@ -476,6 +476,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (allPoints.length > 1) {
         map.fitBounds(allPoints, {padding: [40, 40]});
     }
+
+    setTimeout(function() {
+        map.invalidateSize();
+    }, 250);
 });
 </script>
 @endpush
