@@ -20,6 +20,10 @@ class ShipmentSeeder extends Seeder
 {
     public function run(): void
     {
+        if (Shipment::where('shipment_number', 'CT-20261114-PAC001')->exists()) {
+            return;
+        }
+
         $etaService = app(EtaService::class);
 
         $admin = User::where('email', 'admin@cargotrace.com')->first();
