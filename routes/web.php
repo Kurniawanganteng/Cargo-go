@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\ShipmentController;
 use App\Http\Controllers\Web\ShipmentExceptionController;
 use App\Http\Controllers\Web\TrackingEventController;
+use App\Http\Controllers\Web\SettingController;
 use App\Http\Controllers\Web\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,5 +62,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('locations', LocationController::class)->only(['index', 'create', 'store']);
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/settings/reset', [SettingController::class, 'reset'])->name('settings.reset');
     });
 });

@@ -58,13 +58,13 @@ class EtaService
      */
     public function classifySeverity(float $delayHours): ExceptionSeverity
     {
-        $thresholds = config('logistics.delay_thresholds', [
+        $thresholds = cache()->get('logistics_delay_thresholds', config('logistics.delay_thresholds', [
             'low' => 6,
             'medium' => 24,
-        ]);
+        ]));
 
-        $lowThreshold = $thresholds['low'] ?? 6;
-        $mediumThreshold = $thresholds['medium'] ?? 24;
+        $lowThreshold = (float) ($thresholds['low'] ?? 6);
+        $mediumThreshold = (float) ($thresholds['medium'] ?? 24);
 
         if ($delayHours <= $lowThreshold) {
             return ExceptionSeverity::LOW;

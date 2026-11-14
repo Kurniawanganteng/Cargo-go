@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Shipment;
+use App\Services\AuditService;
+use App\Services\EtaService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class SettingController extends Controller
+{
+    public function __construct(
+        private readonly EtaService $etaService,
+        private readonly AuditService $auditService,
+    ) {}
+
+    /**
+     * Display logistics configuration & delay threshold parameters.
+     */
+    public function index(): View
+    {
+        $this->authorize('viewAny', Shipment::class);
+
+        $defaultThresholds = config('logistics.delay_thresholds', ['low' => 6, 'medium' => 24]);
+        $currentThresholds = cache()->get('logistics_delay_thresholds', $defaultThresholds);
+        $transitions = config('logistics.status_transitions', []);
+        $weatherConfig = config('logistics.weather_api', []);
+
+        return view('settings.index', compact('currentThresholds', 'defaultThresholds', 'transitions', 'weatherConfig'));
+    }
+
+    /**
+     * Update delay thresholds dynamically and recalculate open shipments.
+     */
+    public function update(Request $request): RedirectResponse
+    {
+        $this->authorize('create', Shipment::class);
+
+        $validated = $request->validate([
+            'low' => ['required', 'numeric', 'min:1', 'max:168'],
+            'medium' => ['required', 'numeric', 'gt:low', 'max:720'],
+        ]);
+
+        $oldThresholds = cache()->get('logistics_delay_thresholds', config('logistics.delay_thresholds'));
+
+        cache()->forever('logistics_delay_thresholds', [
+            'low' => (float) $validated['low'],
+            'medium' => (float) $validated['medium'],
+        ]);
+
+        // Re-evaluate delay severity for all currently delayed shipments
+        $delayedShipments = Shipment::where('is_delayed', true)->get();
+        foreach ($delayedShipments as $shipment) {
+            $this->etaService->recalculateDelay($shipment);
+        }
+
+        // Audit log the configuration change
+        $this->auditService->log(
+            'updated',
+            auth()->user(),
+            ['thresholds' => $oldThresholds],
+            ['thresholds' => $validated],
+            auth()->id()
+        );
+
+        return redirect()
+            ->route('settings.index')
+            ->with('success', 'Delay thresholds updated successfully. All active shipments re-classified.');
+    }
+
+    /**
+     * Reset thresholds back to config defaults.
+     */
+    public function reset(): RedirectResponse
+    {
+        $this->authorize('create', Shipment::class);
+
+        cache()->forget('logistics_delay_thresholds');
+
+        // Re-evaluate delayed shipments
+        $delayedShipments = Shipment::where('is_delayed', true)->get();
+        foreach ($delayedShipments as $shipment) {
+            $this->etaService->recalculateDelay($shipment);
+        }
+
+        return redirect()
+            ->route('settings.index')
+            ->with('success', 'Delay thresholds reset to default configuration.');
+    }
+}

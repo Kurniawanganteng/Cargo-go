@@ -127,6 +127,12 @@
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
                             Audit Logs
                         </a>
+
+                        <a href="{{ route('settings.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition {{ request()->routeIs('settings.*') ? 'bg-slate-100 text-[#0F172A]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.869a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            Logistics Rules
+                        </a>
                         @endif
                     </nav>
 
@@ -168,8 +174,53 @@
                 </div>
                 <button onclick="document.getElementById('mobileSidebar').classList.toggle('hidden')" class="text-slate-500">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
-                </button>
             </header>
+
+            {{-- Mobile Drawer --}}
+            <div id="mobileSidebar" class="hidden lg:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm" onclick="if(event.target === this) this.classList.add('hidden')">
+                <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl flex flex-col p-4">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <div class="h-8 w-8 rounded-lg bg-[#0F172A] flex items-center justify-center">
+                                <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                                </svg>
+                            </div>
+                            <span class="text-lg font-semibold text-[#0F172A]">CargoTrace</span>
+                        </div>
+                        <button onclick="document.getElementById('mobileSidebar').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+
+                    <nav class="flex-1 overflow-y-auto py-4 space-y-1 text-sm">
+                        <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Dashboard</a>
+                        <a href="{{ route('shipments.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Shipments</a>
+                        @if($role === 'admin' || $role === 'operator')
+                        <a href="{{ route('exceptions.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Exceptions</a>
+                        @endif
+                        <a href="{{ route('notifications.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Notifications</a>
+
+                        @if($role === 'admin')
+                        <div class="pt-3">
+                            <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Admin</p>
+                        </div>
+                        <a href="{{ route('carriers.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Carriers</a>
+                        <a href="{{ route('locations.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Locations</a>
+                        <a href="{{ route('users.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Users</a>
+                        <a href="{{ route('audit-logs.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Audit Logs</a>
+                        <a href="{{ route('settings.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Logistics Rules</a>
+                        @endif
+                    </nav>
+
+                    <div class="pt-4 border-t border-slate-200">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-lg">Sign Out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
             @endauth
 
             <main class="flex-1 overflow-y-auto">
