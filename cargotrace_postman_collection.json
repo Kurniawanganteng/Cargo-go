@@ -1,0 +1,465 @@
+{
+  "info": {
+    "_postman_id": "cargotrace-meridian-api",
+    "name": "CargoTrace (Meridian) REST API",
+    "description": "Production-Grade Global Shipment Visibility & Tracking Platform REST API Collection.\n\nIncludes Authentication (Sanctum Tokens), Multi-Tenant Role Isolation, Strict State Machine Validation, Real-time Tracking Events, Exception Incident Logging, and Master Data endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register Customer Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Global Forwarding Co.\",\n  \"email\": \"forwarding@demo.com\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": ["{{base_url}}"],
+              "path": ["register"]
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('auth_token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@cargotrace.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            }
+          }
+        },
+        {
+          "name": "Login (Operator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('auth_token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@cargotrace.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            }
+          }
+        },
+        {
+          "name": "Login (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('auth_token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@cargotrace.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            }
+          }
+        },
+        {
+          "name": "Get Authenticated User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user",
+              "host": ["{{base_url}}"],
+              "path": ["user"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": ["{{base_url}}"],
+              "path": ["logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Shipments",
+      "item": [
+        {
+          "name": "List Shipments (Filtered & Role-Aware)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shipments?status=IN_TRANSIT",
+              "host": ["{{base_url}}"],
+              "path": ["shipments"],
+              "query": [
+                { "key": "status", "value": "IN_TRANSIT" },
+                { "key": "is_delayed", "value": "1", "disabled": true },
+                { "key": "search", "value": "PAC001", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shipment Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shipments/1",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Shipment (Operator/Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 3,\n  \"carrier_id\": 1,\n  \"origin_id\": 1,\n  \"destination_id\": 2,\n  \"cargo_type\": \"CONTAINER\",\n  \"weight_kg\": 24500,\n  \"volume_cbm\": 62.5,\n  \"expected_departure\": \"2026-12-01T08:00:00Z\",\n  \"expected_arrival\": \"2026-12-18T18:00:00Z\",\n  \"estimated_arrival\": \"2026-12-18T18:00:00Z\",\n  \"notes\": \"Standard dry container booking\",\n  \"items\": [\n    {\n      \"description\": \"Precision Electronic Sensors\",\n      \"quantity\": 50,\n      \"unit\": \"crates\",\n      \"weight_kg\": 12000\n    },\n    {\n      \"description\": \"Industrial Circuit Breakers\",\n      \"quantity\": 200,\n      \"unit\": \"cartons\",\n      \"weight_kg\": 12500\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/shipments",
+              "host": ["{{base_url}}"],
+              "path": ["shipments"]
+            }
+          }
+        },
+        {
+          "name": "Update Shipment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estimated_arrival\": \"2026-12-20T00:00:00Z\",\n  \"notes\": \"ETA updated due to berth rescheduling at destination\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/shipments/1",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Shipment (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shipments/5",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "5"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Tracking Events (Append-Only)",
+      "item": [
+        {
+          "name": "Get Shipment Tracking Timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shipments/1/tracking",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "1", "tracking"]
+            }
+          }
+        },
+        {
+          "name": "Append Tracking Event (Valid Transition)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BOOKED\",\n  \"location_id\": 1,\n  \"description\": \"Carrier container allocation confirmed by Port Operations EDI.\",\n  \"occurred_at\": \"2026-11-14T10:30:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/shipments/5/tracking",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "5", "tracking"]
+            }
+          }
+        },
+        {
+          "name": "Append Tracking Event (Invalid Transition - 422 Expected)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\",\n  \"location_id\": 2,\n  \"description\": \"Attempting illegal skip transition from CREATED straight to DELIVERED\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/shipments/5/tracking",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "5", "tracking"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Exception Management",
+      "item": [
+        {
+          "name": "Get Shipment Exceptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shipments/2/exceptions",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "2", "exceptions"]
+            }
+          }
+        },
+        {
+          "name": "Report New Exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PORT_CONGESTION\",\n  \"severity\": \"MEDIUM\",\n  \"notes\": \"Waiting time at anchorage exceeded 18 hours due to storm-induced vessel backlog.\",\n  \"detected_at\": \"2026-11-14T08:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/shipments/2/exceptions",
+              "host": ["{{base_url}}"],
+              "path": ["shipments", "2", "exceptions"]
+            }
+          }
+        },
+        {
+          "name": "Update Exception (Resolve)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"notes\": \"Berth assigned at Terminal Pier 4. Vessel successfully docked.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/exceptions/1",
+              "host": ["{{base_url}}"],
+              "path": ["exceptions", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Master Data",
+      "item": [
+        {
+          "name": "List Carriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/carriers",
+              "host": ["{{base_url}}"],
+              "path": ["carriers"]
+            }
+          }
+        },
+        {
+          "name": "Create Carrier (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CMA CGM Group\",\n  \"code\": \"CMDU\",\n  \"type\": \"SEA\",\n  \"contact_email\": \"support@cma-cgm.com\",\n  \"contact_phone\": \"+33 4 88 91 90 00\",\n  \"description\": \"French container transportation and shipping company.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/carriers",
+              "host": ["{{base_url}}"],
+              "path": ["carriers"]
+            }
+          }
+        },
+        {
+          "name": "List Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations",
+              "host": ["{{base_url}}"],
+              "path": ["locations"]
+            }
+          }
+        },
+        {
+          "name": "Create Location (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Port of Busan\",\n  \"code\": \"KRPUS\",\n  \"city\": \"Busan\",\n  \"country\": \"South Korea\",\n  \"latitude\": 35.1017,\n  \"longitude\": 129.0403,\n  \"type\": \"PORT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/locations",
+              "host": ["{{base_url}}"],
+              "path": ["locations"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
