@@ -65,5 +65,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
         Route::post('/settings/reset', [SettingController::class, 'reset'])->name('settings.reset');
+        Route::post('/settings/preset', [SettingController::class, 'applyPreset'])->name('settings.preset');
     });
 });

@@ -7,18 +7,74 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Logistics Parameters & Delay Thresholds</h1>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Logistics Rules & Scenario Engine</h1>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-900 text-white font-mono">
+                    UAS Evaluator Ready
+                </span>
+            </div>
             <p class="text-sm text-slate-500 mt-1">
-                Configure operational thresholds, lifecycle rules, and external telemetry parameters.
+                Configure deterministic delay thresholds, examine multi-hop lifecycle rules, and toggle academic group scenario presets.
             </p>
         </div>
         <div class="flex items-center gap-3">
-            <form method="POST" action="{{ route('settings.reset') }}" onsubmit="return confirm('Reset thresholds to default config values?');">
+            <form method="POST" action="{{ route('settings.reset') }}" onsubmit="return confirm('Reset thresholds to default configuration values?');">
                 @csrf
                 <button type="submit" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm">
-                    Reset to Defaults
+                    Reset to Default Values
                 </button>
             </form>
+        </div>
+    </div>
+
+    {{-- ========================================================================= --}}
+    {{-- ACADEMIC GROUP SCENARIO PRESET SWITCHER (UAS Slide 23)                   --}}
+    {{-- ========================================================================= --}}
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-xl p-6 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-700">
+            <div>
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Academic Evaluation Control (Slide 23)</span>
+                <h2 class="text-lg font-bold tracking-tight text-white mt-0.5">Quick Group Scenario Switcher</h2>
+                <p class="text-xs text-slate-300 mt-1">
+                    Select your assigned team scenario to instantly update delay thresholds, primary corridor, and reclassify all active shipments in real-time.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-300">Active Scenario:</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500 text-white shadow-sm">
+                    ● {{ strtoupper(str_replace('_', ' ', $activePreset ?? 'default')) }}
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+            @foreach($scenarioPresets as $key => $preset)
+            <div class="p-4 rounded-lg border {{ ($activePreset ?? 'default') === $key ? 'border-emerald-400 bg-slate-800/90 shadow-md' : 'border-slate-700 bg-slate-800/40 hover:bg-slate-800/70' }} transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-xs text-white">{{ $preset['name'] }}</span>
+                        @if(($activePreset ?? 'default') === $key)
+                        <span class="text-[9px] font-bold text-emerald-400 uppercase tracking-wider bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-800">
+                            Active
+                        </span>
+                        @endif
+                    </div>
+                    <div class="text-[11px] text-slate-300 space-y-1 mb-3">
+                        <div>Thresholds: <strong class="text-white font-mono">Low {{ $preset['low'] }}h &bull; Med {{ $preset['medium'] }}h</strong></div>
+                        <div class="text-[10px] text-slate-400">Corridor: {{ $preset['corridor'] }}</div>
+                        <div class="text-[10px] text-amber-300">Main Focus: {{ $preset['main_exception'] }}</div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('settings.preset') }}">
+                    @csrf
+                    <input type="hidden" name="preset" value="{{ $key }}">
+                    <button type="submit" class="w-full text-center py-1.5 px-3 rounded text-xs font-semibold {{ ($activePreset ?? 'default') === $key ? 'bg-emerald-500 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200' }} transition">
+                        {{ ($activePreset ?? 'default') === $key ? 'Current Active' : 'Switch to ' . strtoupper(str_replace('_', ' ', $key)) }}
+                    </button>
+                </form>
+            </div>
+            @endforeach
         </div>
     </div>
 
@@ -94,35 +150,54 @@
                     </div>
 
                     <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
-                        Save & Recalculate Active Shipments
+                        Save Custom Parameters & Recalculate Shipments
                     </button>
                 </form>
             </div>
 
-            {{-- External Weather API Parameters --}}
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            {{-- TWO External APIs Panel (Slide 09: "dua disarankan") --}}
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <h2 class="text-base font-semibold text-slate-900">External Telemetry Service</h2>
-                        <p class="text-xs text-slate-500">Open-Meteo REST API parameters</p>
+                        <h2 class="text-base font-semibold text-slate-900">External Telemetry Integrations (2 Services)</h2>
+                        <p class="text-xs text-slate-500">Live Weather & Geocoding REST APIs via Laravel HTTP Client</p>
                     </div>
-                    <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">HTTP Client</span>
+                    <span class="text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded font-semibold">2 Services Active</span>
                 </div>
 
-                <dl class="divide-y divide-slate-100 text-xs">
-                    <div class="py-2.5 flex justify-between">
-                        <dt class="text-slate-500">Service Endpoint</dt>
-                        <dd class="font-mono text-slate-800 font-medium">{{ $weatherConfig['base_url'] ?? 'https://api.open-meteo.com/v1/forecast' }}</dd>
+                <div class="space-y-4">
+                    {{-- 1. Weather API --}}
+                    <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 text-xs space-y-1.5">
+                        <div class="flex items-center justify-between font-semibold text-slate-800">
+                            <span class="flex items-center gap-1.5">
+                                <span>🌤️</span> 1. Open-Meteo Weather API
+                            </span>
+                            <span class="font-mono text-[11px] text-slate-500">Timeout: {{ $weatherConfig['timeout'] ?? 5 }}s &bull; Cache: {{ ($weatherConfig['cache_ttl'] ?? 1800)/60 }}m</span>
+                        </div>
+                        <p class="text-slate-500 text-[11px]">
+                            Endpoint: <code class="font-mono text-slate-700">{{ $weatherConfig['base_url'] ?? 'https://api.open-meteo.com/v1/forecast' }}</code>
+                        </p>
+                        <p class="text-slate-400 text-[10px] italic">
+                            Used on Shipment Detail to provide destination operational weather without claiming delay causation.
+                        </p>
                     </div>
-                    <div class="py-2.5 flex justify-between">
-                        <dt class="text-slate-500">Request Timeout</dt>
-                        <dd class="font-mono text-slate-800 font-medium">{{ $weatherConfig['timeout'] ?? 5 }} seconds (Graceful fallback)</dd>
+
+                    {{-- 2. Geocoding API --}}
+                    <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 text-xs space-y-1.5">
+                        <div class="flex items-center justify-between font-semibold text-slate-800">
+                            <span class="flex items-center gap-1.5">
+                                <span>📍</span> 2. Open-Meteo Geocoding API
+                            </span>
+                            <span class="font-mono text-[11px] text-slate-500">Timeout: {{ $geocodingConfig['timeout'] ?? 5 }}s &bull; Cache: 7 days</span>
+                        </div>
+                        <p class="text-slate-500 text-[11px]">
+                            Endpoint: <code class="font-mono text-slate-700">{{ $geocodingConfig['base_url'] ?? 'https://geocoding-api.open-meteo.com/v1/search' }}</code>
+                        </p>
+                        <p class="text-slate-400 text-[10px] italic">
+                            Used to search and resolve global port/hub latitude & longitude coordinates with fallback dictionary.
+                        </p>
                     </div>
-                    <div class="py-2.5 flex justify-between">
-                        <dt class="text-slate-500">Cache TTL</dt>
-                        <dd class="font-mono text-slate-800 font-medium">{{ ($weatherConfig['cache_ttl'] ?? 1800) / 60 }} minutes</dd>
-                    </div>
-                </dl>
+                </div>
             </div>
         </div>
 

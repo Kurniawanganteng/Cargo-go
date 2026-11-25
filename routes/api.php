@@ -47,4 +47,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Locations
     Route::get('/locations', [LocationController::class, 'index']);
     Route::post('/locations', [LocationController::class, 'store']);
+
+    // External Geocoding Telemetry API (Slide 09)
+    Route::get('/geocoding/search', function (\Illuminate\Http\Request $request, \App\Services\GeocodingService $geocoding) {
+        $query = $request->query('q', '');
+        return response()->json([
+            'query' => $query,
+            'results' => $geocoding->search($query, 5),
+        ]);
+    });
 });

@@ -28,8 +28,61 @@ class SettingController extends Controller
         $currentThresholds = cache()->get('logistics_delay_thresholds', $defaultThresholds);
         $transitions = config('logistics.status_transitions', []);
         $weatherConfig = config('logistics.weather_api', []);
+        $geocodingConfig = config('logistics.geocoding_api', []);
+        $scenarioPresets = config('logistics.scenario_presets', []);
+        $activePreset = cache()->get('active_scenario_preset', 'default');
 
-        return view('settings.index', compact('currentThresholds', 'defaultThresholds', 'transitions', 'weatherConfig'));
+        return view('settings.index', compact(
+            'currentThresholds',
+            'defaultThresholds',
+            'transitions',
+            'weatherConfig',
+            'geocodingConfig',
+            'scenarioPresets',
+            'activePreset'
+        ));
+    }
+
+    /**
+     * Apply an academic group scenario preset (Slide 23).
+     */
+    public function applyPreset(Request $request): RedirectResponse
+    {
+        $this->authorize('create', Shipment::class);
+
+        $presetKey = $request->input('preset');
+        $presets = config('logistics.scenario_presets', []);
+
+        if (!isset($presets[$presetKey])) {
+            return back()->with('error', 'Unknown group scenario preset.');
+        }
+
+        $preset = $presets[$presetKey];
+        $oldThresholds = cache()->get('logistics_delay_thresholds', config('logistics.delay_thresholds'));
+
+        cache()->forever('logistics_delay_thresholds', [
+            'low' => (float) $preset['low'],
+            'medium' => (float) $preset['medium'],
+        ]);
+        cache()->forever('active_scenario_preset', $presetKey);
+
+        // Re-evaluate delayed shipments
+        $delayedShipments = Shipment::where('is_delayed', true)->get();
+        foreach ($delayedShipments as $shipment) {
+            $this->etaService->recalculateDelay($shipment);
+        }
+
+        $this->auditService->log(
+            'updated',
+            auth()->user(),
+            ['preset' => $oldThresholds],
+            ['preset' => $presetKey, 'values' => $preset],
+            auth()->id()
+        );
+
+        return redirect()
+            ->route('settings.index')
+            ->with('success', "Applied academic scenario preset: '{$preset['name']}'. Thresholds updated (Low: {$preset['low']}h, Medium: {$preset['medium']}h).");
     }
 
     /**

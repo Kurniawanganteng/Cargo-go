@@ -207,21 +207,33 @@ class ShipmentService
         }
 
         $total = (clone $query)->count();
+        $delayedCount = (clone $query)->where('is_delayed', true)->count();
         $byStatus = [];
         foreach (ShipmentStatus::cases() as $status) {
             $byStatus[$status->value] = (clone $query)->where('current_status', $status->value)->count();
         }
+
+        $openExceptions = \App\Models\ShipmentException::query()
+            ->when($customerId, fn($q) => $q->whereHas('shipment', fn($q) => $q->where('customer_id', $customerId)))
+            ->open()
+            ->count();
+
+        $onTimeRate = $total > 0 ? round((($total - $delayedCount) / $total) * 100, 1) : 100.0;
+        $delayRate = $total > 0 ? round(($delayedCount / $total) * 100, 1) : 0.0;
+        $exceptionRate = $total > 0 ? round(($openExceptions / $total) * 100, 1) : 0.0;
+        $avgDelayHours = round((clone $query)->where('is_delayed', true)->avg('delay_hours') ?? 0, 1);
 
         return [
             'total' => $total,
             'by_status' => $byStatus,
             'in_transit' => $byStatus[ShipmentStatus::IN_TRANSIT->value] ?? 0,
             'delivered' => $byStatus[ShipmentStatus::DELIVERED->value] ?? 0,
-            'delayed' => (clone $query)->where('is_delayed', true)->count(),
-            'open_exceptions' => \App\Models\ShipmentException::query()
-                ->when($customerId, fn($q) => $q->whereHas('shipment', fn($q) => $q->where('customer_id', $customerId)))
-                ->open()
-                ->count(),
+            'delayed' => $delayedCount,
+            'open_exceptions' => $openExceptions,
+            'on_time_rate' => $onTimeRate,
+            'delay_rate' => $delayRate,
+            'exception_rate' => $exceptionRate,
+            'avg_delay_hours' => $avgDelayHours,
         ];
     }
 

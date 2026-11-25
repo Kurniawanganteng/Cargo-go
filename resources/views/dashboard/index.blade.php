@@ -198,6 +198,44 @@
         </div>
     </div>
 
+    {{-- Operational SLA & Performance Rates Ribbon (UAS Slide 10: Delay / Exception Rate) --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50/70 p-4 rounded-xl border border-slate-200 text-xs">
+        <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-200/80 shadow-sm">
+            <div>
+                <span class="text-slate-400 uppercase tracking-wider font-semibold text-[10px] block">On-Time Performance Rate</span>
+                <strong class="text-emerald-700 font-mono text-base">{{ $statsData['on_time_rate'] ?? 100 }}%</strong>
+                <span class="text-slate-400 text-[10px] ml-1">within SLA</span>
+            </div>
+            <div class="w-16 bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-emerald-500 h-2 rounded-full" style="width: {{ min(100, $statsData['on_time_rate'] ?? 100) }}%"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-200/80 shadow-sm">
+            <div>
+                <span class="text-slate-400 uppercase tracking-wider font-semibold text-[10px] block">Fleet Delay Rate</span>
+                <strong class="text-amber-700 font-mono text-base">{{ $statsData['delay_rate'] ?? 0 }}%</strong>
+                <span class="text-slate-400 text-[10px] ml-1">exceeding expected</span>
+            </div>
+            <div class="w-16 bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-amber-500 h-2 rounded-full" style="width: {{ min(100, $statsData['delay_rate'] ?? 0) }}%"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-200/80 shadow-sm">
+            <div>
+                <span class="text-slate-400 uppercase tracking-wider font-semibold text-[10px] block">Average Delay Duration</span>
+                <strong class="text-slate-900 font-mono text-base">{{ $statsData['avg_delay_hours'] ?? 0 }} hrs</strong>
+                <span class="text-slate-400 text-[10px] ml-1">per delayed cargo</span>
+            </div>
+            @if(in_array(auth()->user()->role->value, ['admin']))
+            <a href="{{ route('settings.index') }}" class="text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded transition" title="Adjust group delay thresholds">
+                Rules &rarr;
+            </a>
+            @endif
+        </div>
+    </div>
+
     {{-- ========================================================================= --}}
     {{-- CENTERPIECE: GLOBAL FLEET DISTRIBUTION & LIVE ROUTE TELEMETRY MAP        --}}
     {{-- ========================================================================= --}}
