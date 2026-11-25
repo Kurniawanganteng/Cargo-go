@@ -25,10 +25,19 @@
         box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
         animation: pulse-ring 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
     }
+    .pulse-delayed {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+        animation: pulse-ring-amber 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
     @keyframes pulse-ring {
         0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
         70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
         100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    @keyframes pulse-ring-amber {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
     }
 </style>
 @endpush
@@ -103,8 +112,10 @@
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Fleet</span>
-                <span class="h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
-                    📦
+                <span class="h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0h-16.5m16.5 0h.01M3.75 7.5L5.625 3.75h12.75L20.25 7.5" />
+                    </svg>
                 </span>
             </div>
             <div class="mt-4 flex items-baseline justify-between">
@@ -121,8 +132,10 @@
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">In Transit</span>
-                <span class="h-8 w-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-semibold">
-                    🌊
+                <span class="h-8 w-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21V3m0 0a3 3 0 100-6 3 3 0 000 6zm-7 6h14" />
+                    </svg>
                 </span>
             </div>
             <div class="mt-4 flex items-baseline justify-between">
@@ -141,8 +154,10 @@
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Delivered</span>
-                <span class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-semibold">
-                    ✓
+                <span class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                 </span>
             </div>
             <div class="mt-4 flex items-baseline justify-between">
@@ -161,8 +176,10 @@
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Delayed</span>
-                <span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-semibold">
-                    ⏳
+                <span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                 </span>
             </div>
             <div class="mt-4 flex items-baseline justify-between">
@@ -181,8 +198,10 @@
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Exceptions</span>
-                <span class="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-semibold">
-                    🚨
+                <span class="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
                 </span>
             </div>
             <div class="mt-4 flex items-baseline justify-between">
@@ -257,20 +276,28 @@
             {{-- Filter Pills for Map --}}
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="filterMapRoutes('all')" id="filter-btn-all"
-                        class="map-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0F172A] text-white transition shadow-sm">
-                    All Routes
+                        class="map-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0F172A] text-white transition shadow-sm">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21V3m0 0a3 3 0 100-6 3 3 0 000 6zm-7 6h14" />
+                    </svg>
+                    All Corridors
                 </button>
                 <button type="button" onclick="filterMapRoutes('SEA')" id="filter-btn-SEA"
-                        class="map-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-                    🚢 Sea Freight
+                        class="map-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                    <x-carrier-icon type="SEA" class="h-3.5 w-3.5 text-slate-500" />
+                    Ocean Freight
                 </button>
                 <button type="button" onclick="filterMapRoutes('AIR')" id="filter-btn-AIR"
-                        class="map-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-                    ✈️ Air Cargo
+                        class="map-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                    <x-carrier-icon type="AIR" class="h-3.5 w-3.5 text-slate-500" />
+                    Air Cargo
                 </button>
                 <button type="button" onclick="filterMapRoutes('DELAYED')" id="filter-btn-DELAYED"
-                        class="map-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 transition">
-                    ⚠️ Delayed Only
+                        class="map-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 transition">
+                    <svg class="h-3.5 w-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Delayed Only
                 </button>
                 <button type="button" onclick="resetMapView()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Center Map Globally">
                     Reset View
@@ -386,8 +413,8 @@
                             </td>
                             <td class="py-3 px-4 text-slate-600 text-xs">
                                 <span class="inline-flex items-center gap-1.5">
-                                    <span>{{ $shipment->carrier->type?->icon() ?? '📦' }}</span>
-                                    <span>{{ $shipment->carrier->name ?? '—' }}</span>
+                                    <x-carrier-icon :type="$shipment->carrier->type" class="h-3.5 w-3.5 text-slate-500" />
+                                    <span class="font-medium text-slate-800">{{ $shipment->carrier->name ?? '—' }}</span>
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-slate-600">
@@ -472,9 +499,13 @@
                 </div>
                 @empty
                 <div class="py-12 text-center text-xs text-slate-400 flex flex-col items-center justify-center">
-                    <span class="text-3xl mb-2">🛡️</span>
-                    <p class="font-semibold text-slate-700 text-sm">No Active Exceptions</p>
-                    <p class="text-slate-400 mt-1">All cargo movements operating within schedule parameters.</p>
+                    <div class="h-10 w-10 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-2">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                    </div>
+                    <p class="font-semibold text-slate-800 text-sm">No Active Freight Exceptions</p>
+                    <p class="text-slate-400 mt-1 max-w-xs">All active cargo movements are operating within designated schedule tolerances.</p>
                 </div>
                 @endforelse
             </div>
@@ -606,9 +637,19 @@ function renderShipmentsOnMap(shipments) {
             const curLng = parseFloat(s.current.lng);
             bounds.push([curLat, curLng]);
 
+            // Clean vector icon for Sea vs Air vs Land
+            const isAir = (s.carrier_type === 'AIR');
+            const vehicleSvg = isAir
+                ? `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`
+                : `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1"/><path d="M4 18L2.5 13h19l-1.5 5H4z"/><path d="M6 13V8h12v5"/><path d="M9 8V5h6v3"/></svg>`;
+
+            const markerBg = s.is_delayed ? '#B45309' : '#0F172A';
+            const markerBorder = s.is_delayed ? '#F59E0B' : '#38BDF8';
+            const pulseClass = (s.status === 'IN_TRANSIT') ? (s.is_delayed ? 'pulse-delayed' : 'pulse-beacon') : '';
+
             const markerHtml = `
-                <div style="background:#0F172A;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 6px rgba(0,0,0,0.3);border:2px solid white;">
-                    ${s.carrier_icon || '🚢'}
+                <div class="${pulseClass}" style="background:${markerBg};color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(15,23,42,0.35);border:2px solid ${markerBorder};">
+                    ${vehicleSvg}
                 </div>
             `;
             const vesselIcon = L.divIcon({
@@ -625,21 +666,24 @@ function renderShipmentsOnMap(shipments) {
                 : `<span style="background:#E0F2FE;color:#0369A1;padding:2px 6px;border-radius:4px;font-weight:600;font-size:10px;">ON SCHEDULE</span>`;
 
             vesselMarker.bindPopup(`
-                <div style="padding:14px;font-family:Inter,sans-serif;min-width:220px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <div style="padding:14px;font-family:Inter,sans-serif;min-width:230px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
                         <span style="font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;color:#0F172A;">${s.number}</span>
                         ${delayBadge}
                     </div>
-                    <div style="font-size:11px;color:#475569;margin-bottom:8px;">
-                        ${s.carrier_icon} <strong>${s.carrier}</strong> &bull; ${s.customer}
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#475569;margin-bottom:8px;">
+                        <span style="display:inline-block;padding:1px 5px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:3px;font-family:JetBrains Mono,monospace;font-size:10px;font-weight:700;color:#0F172A;">${s.carrier_code || s.carrier_type}</span>
+                        <strong>${s.carrier}</strong>
+                        <span style="color:#94A3B8;">&bull;</span>
+                        <span>${s.customer}</span>
                     </div>
                     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:6px 8px;font-size:11px;margin-bottom:10px;">
                         <div style="display:flex;justify-content:space-between;">
-                            <span style="color:#64748B;">From:</span>
+                            <span style="color:#64748B;">Origin:</span>
                             <strong style="color:#0F172A;">${s.origin.code} (${s.origin.city})</strong>
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-top:2px;">
-                            <span style="color:#64748B;">To:</span>
+                            <span style="color:#64748B;">Destination:</span>
                             <strong style="color:#0F172A;">${s.destination.code} (${s.destination.city})</strong>
                         </div>
                     </div>

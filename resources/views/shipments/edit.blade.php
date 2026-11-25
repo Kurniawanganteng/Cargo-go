@@ -47,7 +47,7 @@
                         class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition bg-white">
                         @foreach($carriers as $carrier)
                         <option value="{{ $carrier->id }}" {{ old('carrier_id', $shipment->carrier_id) == $carrier->id ? 'selected' : '' }}>
-                            {{ $carrier->type?->icon() }} {{ $carrier->name }} ({{ $carrier->code }})
+                            [{{ $carrier->type?->value ?? 'CARRIER' }}] {{ $carrier->name }} ({{ $carrier->code }})
                         </option>
                         @endforeach
                     </select>

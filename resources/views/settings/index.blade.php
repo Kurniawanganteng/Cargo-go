@@ -170,7 +170,10 @@
                     <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 text-xs space-y-1.5">
                         <div class="flex items-center justify-between font-semibold text-slate-800">
                             <span class="flex items-center gap-1.5">
-                                <span>🌤️</span> 1. Open-Meteo Weather API
+                                <svg class="h-4 w-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                                </svg>
+                                <span>1. Open-Meteo Meteorological API</span>
                             </span>
                             <span class="font-mono text-[11px] text-slate-500">Timeout: {{ $weatherConfig['timeout'] ?? 5 }}s &bull; Cache: {{ ($weatherConfig['cache_ttl'] ?? 1800)/60 }}m</span>
                         </div>
@@ -186,7 +189,11 @@
                     <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 text-xs space-y-1.5">
                         <div class="flex items-center justify-between font-semibold text-slate-800">
                             <span class="flex items-center gap-1.5">
-                                <span>📍</span> 2. Open-Meteo Geocoding API
+                                <svg class="h-4 w-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                                <span>2. Open-Meteo Port & City Geocoding API</span>
                             </span>
                             <span class="font-mono text-[11px] text-slate-500">Timeout: {{ $geocodingConfig['timeout'] ?? 5 }}s &bull; Cache: 7 days</span>
                         </div>

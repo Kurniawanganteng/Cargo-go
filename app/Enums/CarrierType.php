@@ -20,9 +20,14 @@ enum CarrierType: string
     public function icon(): string
     {
         return match ($this) {
-            self::SEA => '🚢',
-            self::AIR => '✈️',
-            self::LAND => '🚛',
+            self::SEA => 'SEA',
+            self::AIR => 'AIR',
+            self::LAND => 'LAND',
         };
+    }
+
+    public function code(): string
+    {
+        return $this->value;
     }
 }

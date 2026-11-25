@@ -74,7 +74,7 @@ class DashboardController extends Controller
                     'carrier' => $s->carrier?->name ?? 'Carrier',
                     'carrier_code' => $s->carrier?->code ?? '',
                     'carrier_type' => $s->carrier?->type?->value ?? 'SEA',
-                    'carrier_icon' => $s->carrier?->type?->icon() ?? '🚢',
+                    'carrier_icon' => $s->carrier?->type?->value ?? 'SEA',
                     'customer' => $s->customer?->name ?? 'Customer',
                     'is_delayed' => (bool) $s->is_delayed,
                     'delay_hours' => $s->delay_hours ? (float) $s->delay_hours : null,

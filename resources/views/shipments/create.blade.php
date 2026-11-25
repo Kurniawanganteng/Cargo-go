@@ -54,7 +54,7 @@
                         <option value="">Select Carrier</option>
                         @foreach($carriers as $carrier)
                         <option value="{{ $carrier->id }}" {{ old('carrier_id') == $carrier->id ? 'selected' : '' }}>
-                            {{ $carrier->type?->icon() }} {{ $carrier->name }} ({{ $carrier->code }})
+                            [{{ $carrier->type?->value ?? 'CARRIER' }}] {{ $carrier->name }} ({{ $carrier->code }})
                         </option>
                         @endforeach
                     </select>

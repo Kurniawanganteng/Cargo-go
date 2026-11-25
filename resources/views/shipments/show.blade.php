@@ -111,32 +111,54 @@
 
             {{-- Weather Card (if available) --}}
             @if(!empty($weather))
-            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 max-w-sm">
+            <div class="bg-slate-50/80 rounded-xl border border-slate-200 p-3.5 max-w-sm">
                 <div class="flex items-center gap-3">
-                    <div class="h-10 w-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xl shadow-2xs">
+                    <div class="h-10 w-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-xs">
                         @if(str_contains(strtolower($weather['description'] ?? ''), 'rain'))
-                            🌧️
+                            {{-- Rain Cloud SVG --}}
+                            <svg class="h-5 w-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                                <path d="M16 14v6M8 14v6M12 16v6" />
+                            </svg>
                         @elseif(str_contains(strtolower($weather['description'] ?? ''), 'cloud'))
-                            ⛅
+                            {{-- Overcast Cloud SVG --}}
+                            <svg class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                            </svg>
                         @elseif(str_contains(strtolower($weather['description'] ?? ''), 'snow'))
-                            ❄️
+                            {{-- Snowflake SVG --}}
+                            <svg class="h-5 w-5 text-cyan-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" />
+                                <path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4" />
+                            </svg>
                         @elseif(str_contains(strtolower($weather['description'] ?? ''), 'thunder'))
-                            ⛈️
+                            {{-- Lightning Storm SVG --}}
+                            <svg class="h-5 w-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                                <polygon points="13 11 9 17 15 17 11 23" />
+                            </svg>
                         @else
-                            ☀️
+                            {{-- Clear Sun SVG --}}
+                            <svg class="h-5 w-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                            </svg>
                         @endif
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-base font-bold font-mono text-slate-900">{{ round($weather['temperature'] ?? 0) }}°C</span>
-                            <span class="text-xs font-medium text-slate-700">{{ $weather['description'] ?? 'Clear' }}</span>
+                            <span class="text-xs font-semibold text-slate-700">{{ $weather['description'] ?? 'Nominal Conditions' }}</span>
                         </div>
                         <p class="text-[11px] text-slate-500 mt-0.5">
-                            Conditions at {{ $shipment->destination->city ?? 'destination' }} · Wind {{ $weather['windspeed'] ?? 0 }} km/h
+                            Station {{ $shipment->destination->code ?? 'DEST' }} ({{ $shipment->destination->city ?? 'Destination' }}) &bull; Wind {{ $weather['windspeed'] ?? 0 }} km/h
                         </p>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-2 italic">Current conditions at destination — for operational context only.</p>
+                <div class="flex items-center gap-1.5 mt-2 pt-2 border-t border-slate-200/60 text-[10px] text-slate-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    <span>Live destination meteorological telemetry via Open-Meteo.</span>
+                </div>
             </div>
             @endif
         </div>

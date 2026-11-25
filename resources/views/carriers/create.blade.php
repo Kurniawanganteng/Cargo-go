@@ -60,7 +60,7 @@
                     @foreach($types as $type)
                     <label class="cursor-pointer border rounded-lg p-3.5 flex flex-col items-center justify-center text-center transition hover:border-slate-400 has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50">
                         <input type="radio" name="type" value="{{ $type->value }}" {{ old('type', 'SEA') === $type->value ? 'checked' : '' }} class="sr-only">
-                        <span class="text-2xl mb-1">{{ $type->icon() }}</span>
+                        <x-carrier-icon :type="$type" class="h-6 w-6 text-slate-700 mb-1.5" />
                         <span class="text-xs font-semibold text-slate-900">{{ $type->label() }}</span>
                         <span class="text-[11px] font-mono text-slate-400 mt-0.5">{{ $type->value }}</span>
                     </label>

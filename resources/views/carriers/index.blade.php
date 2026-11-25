@@ -50,7 +50,7 @@
                         </td>
                         <td class="py-4 px-4 text-slate-700 whitespace-nowrap">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
-                                <span>{{ $carrier->type?->icon() ?? '📦' }}</span>
+                                <x-carrier-icon :type="$carrier->type" class="h-3.5 w-3.5 text-slate-600" />
                                 <span>{{ $carrier->type?->label() ?? $carrier->type }}</span>
                             </span>
                         </td>

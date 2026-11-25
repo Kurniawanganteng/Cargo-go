@@ -168,7 +168,7 @@
                         </td>
                         <td class="py-4 px-4 text-slate-600">
                             <span class="inline-flex items-center gap-1.5">
-                                <span>{{ $shipment->carrier->type?->icon() ?? '📦' }}</span>
+                                <x-carrier-icon :type="$shipment->carrier->type" class="h-3.5 w-3.5 text-slate-500" />
                                 <span class="font-medium text-slate-800">{{ $shipment->carrier->name ?? '—' }}</span>
                             </span>
                         </td>
