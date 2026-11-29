@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register — CargoTrace</title>
+    <title>Register — Cargo Go</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,16 +21,14 @@
         }
     </script>
 </head>
-<body class="h-full bg-[#F8FAFC] font-sans antialiased flex items-center justify-center">
-    <div class="w-full max-w-md px-6 py-12">
+<body class="h-full bg-[#F8FAFC] font-sans antialiased flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-sm px-6 py-12">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-[#0F172A] mb-4 shadow-sm">
-                <svg class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
-                </svg>
+            <div class="inline-flex items-center justify-center h-11 w-11 rounded-xl bg-[#0F172A] mb-5 shadow-sm">
+                <span class="text-white text-xs font-bold" style="letter-spacing:.12em">CG</span>
             </div>
-            <h1 class="text-2xl font-bold text-[#0F172A]">CargoTrace</h1>
-            <p class="mt-1 text-sm text-slate-500">Global Shipment Tracking Platform</p>
+            <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">Cargo Go</h1>
+            <p class="mt-1.5 text-sm text-slate-500">Shipment Management Platform</p>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">

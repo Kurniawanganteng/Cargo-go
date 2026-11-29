@@ -67,7 +67,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('dashboard')
-            ->with('success', 'Account registered successfully! Welcome to CargoTrace.');
+            ->with('success', 'Account registered successfully! Welcome to Cargo Go.');
     }
 
     /**
