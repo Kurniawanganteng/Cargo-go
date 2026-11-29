@@ -20,34 +20,27 @@
             }
         }
     </script>
-    <style>
-        .font-mono { font-family: 'JetBrains Mono', monospace !important; }
-        .bg-grid-pattern {
-            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-            background-size: 28px 28px;
-        }
-    </style>
 </head>
-<body class="h-full bg-[#0B1120] text-slate-100 font-sans antialiased flex items-center justify-center min-h-screen py-10 px-4">
+<body class="h-full bg-[#F8FAFC] font-sans text-slate-800 antialiased flex items-center justify-center min-h-screen p-4 sm:p-6">
     <div class="w-full max-w-md">
         {{-- Branding Header --}}
-        <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-slate-800 to-[#0F172A] border border-slate-700/80 mb-4 shadow-lg shadow-black/40">
-                <span class="text-white text-sm font-bold tracking-widest" style="font-family:'Inter',sans-serif;letter-spacing:.12em">CG</span>
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center h-11 w-11 rounded-xl bg-[#0F172A] mb-3 shadow-md">
+                <span class="text-white text-xs font-bold tracking-wider" style="font-family:'Inter',sans-serif;letter-spacing:.12em">CG</span>
             </div>
-            <h1 class="text-2xl font-bold text-white tracking-tight">Cargo Go</h1>
-            <p class="mt-1 text-xs text-slate-400">Customer Consignment & Freight Registration</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Cargo Go</h1>
+            <p class="mt-1 text-xs text-slate-500">Registrasi Akun Pelanggan (Customer Portal)</p>
         </div>
 
         {{-- Registration Card --}}
-        <div class="bg-white text-slate-900 rounded-2xl border border-slate-200 p-8 shadow-xl">
-            <div class="mb-6 pb-4 border-b border-slate-100">
-                <h2 class="text-lg font-bold tracking-tight text-slate-900">Create customer account</h2>
-                <p class="text-xs text-slate-500 mt-1">Register as a cargo stakeholder to track and manage shipments.</p>
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-8 shadow-xl">
+            <div class="mb-5 pb-4 border-b border-slate-100">
+                <h2 class="text-base font-bold tracking-tight text-slate-900">Daftar Akun Baru</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Akun otomatis terdaftar sebagai <strong>Customer</strong> sesuai panduan UAS.</p>
             </div>
 
             @if($errors->any())
-            <div class="mb-5 rounded-xl bg-rose-50 border border-rose-200 p-3.5">
+            <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3.5">
                 <ul class="text-xs text-rose-800 space-y-1">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -59,48 +52,43 @@
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="name" class="block text-xs font-semibold text-slate-700 mb-1">Company / Stakeholder Name</label>
+                    <label for="name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan / Stakeholder</label>
                     <input type="text" name="name" id="name" value="{{ old('name') }}" required autofocus
                         class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition"
-                        placeholder="Acme Global Logistics">
+                        placeholder="PT Mitra Logistik Nusantara">
                 </div>
 
                 <div>
-                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Corporate Email Address</label>
+                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email</label>
                     <input type="email" name="email" id="email" value="{{ old('email') }}" required
                         class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition"
-                        placeholder="logistics@company.com">
+                        placeholder="nama@perusahaan.com">
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
                     <input type="password" name="password" id="password" required
                         class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition"
-                        placeholder="Minimum 8 characters">
+                        placeholder="Minimal 8 karakter">
                 </div>
 
                 <div>
-                    <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
+                    <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Kata Sandi</label>
                     <input type="password" name="password_confirmation" id="password_confirmation" required
                         class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition"
-                        placeholder="Re-enter password">
-                </div>
-
-                <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs text-indigo-900 flex items-center gap-2">
-                    <span class="h-2 w-2 rounded-full bg-indigo-600 shrink-0"></span>
-                    <span>Self-registered accounts automatically receive the <strong>Customer</strong> role with strict tenant isolation.</span>
+                        placeholder="Ulangi kata sandi">
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" class="w-full rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white py-2.5 px-4 text-sm font-semibold shadow-sm hover:shadow transition-all duration-200">
-                        Create Customer Account
+                    <button type="submit" class="w-full rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white py-2.5 px-4 text-sm font-semibold shadow-sm transition">
+                        Daftar Akun Customer
                     </button>
                 </div>
             </form>
         </div>
 
-        <p class="mt-6 text-center text-xs text-slate-400">
-            Already registered? <a href="{{ route('login') }}" class="font-semibold text-white hover:underline">Sign in to your account</a>
+        <p class="mt-6 text-center text-xs text-slate-500">
+            Sudah memiliki akun? <a href="{{ route('login') }}" class="font-semibold text-[#0F172A] hover:underline">Masuk di sini</a>
         </p>
     </div>
 </body>
