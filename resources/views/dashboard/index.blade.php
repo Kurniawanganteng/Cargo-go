@@ -235,7 +235,7 @@
         </div>
     </div>
 
-    {{-- Operational SLA & Performance Rates Ribbon (UAS Slide 10: Delay / Exception Rate) --}}
+    {{-- Operational SLA & Performance Rates Ribbon --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50/70 p-4 rounded-xl border border-slate-200 text-xs">
         <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-200/80 shadow-sm">
             <div>

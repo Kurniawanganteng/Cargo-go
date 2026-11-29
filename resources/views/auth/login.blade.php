@@ -6,7 +6,7 @@
     <title>Sign In — Cargo Go</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -23,235 +23,165 @@
     <style>
         .font-mono { font-family: 'JetBrains Mono', monospace !important; }
 
-        @keyframes progress-live {
-            0% { width: 35%; }
-            50% { width: 68%; }
-            100% { width: 35%; }
+        @keyframes ken-burns {
+            0% { transform: scale(1) translate3d(0, 0, 0); }
+            50% { transform: scale(1.06) translate3d(-0.8%, -0.5%, 0); }
+            100% { transform: scale(1) translate3d(0, 0, 0); }
         }
-        .anim-progress {
-            animation: progress-live 6s ease-in-out infinite;
+        .anim-ken-burns {
+            animation: ken-burns 26s ease-in-out infinite;
+            will-change: transform;
         }
 
-        @keyframes pulse-subtle {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.04); opacity: 0.85; }
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
-        .anim-pulse-subtle {
-            animation: pulse-subtle 3s ease-in-out infinite;
+        .anim-enter {
+            animation: fade-in-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .anim-enter-delay {
+            animation: fade-in-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
         }
     </style>
 </head>
-<body class="h-full bg-[#F8FAFC] font-sans text-slate-800 antialiased flex items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+<body class="h-full bg-white font-sans text-slate-800 antialiased selection:bg-[#0F172A] selection:text-white">
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
 
-    {{-- Main Container Card --}}
-    <div class="w-full max-w-4xl bg-white rounded-2xl border border-slate-200/90 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        {{-- Left Pane: Clean Enterprise Sign-In Form --}}
+        <div class="lg:col-span-5 flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-14 xl:px-16 bg-white">
 
-        {{-- Left Column: Live Logistics Tracker Preview (Natural & Real Logistics Context) --}}
-        <div class="md:col-span-5 bg-gradient-to-br from-slate-900 via-slate-850 to-[#0F172A] text-white p-7 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
-            <div>
-                {{-- Logo & App Identity --}}
-                <div class="flex items-center gap-2.5 mb-6">
-                    <div class="h-9 w-9 rounded-xl bg-white text-[#0F172A] flex items-center justify-center font-bold text-xs tracking-wider shadow-md shrink-0">
-                        CG
+            {{-- Brand Header --}}
+            <div class="flex items-center justify-between anim-enter">
+                <a href="{{ route('login') }}" class="flex items-center gap-2.5 group">
+                    <div class="h-9 w-9 rounded-lg bg-[#0F172A] flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-105">
+                        <span class="text-white text-xs font-bold tracking-widest" style="letter-spacing:.12em">CG</span>
                     </div>
+                    <div class="leading-tight">
+                        <span class="block text-[15px] font-bold text-[#0F172A] tracking-tight leading-none">Cargo Go</span>
+                        <span class="block text-[10px] text-slate-400 font-medium tracking-wider uppercase leading-none mt-1">Global Logistics</span>
+                    </div>
+                </a>
+            </div>
+
+            {{-- Center Form --}}
+            <div class="w-full max-w-sm mx-auto my-auto py-10 anim-enter-delay">
+                {{-- Mobile Compact HD Banner --}}
+                <div class="lg:hidden mb-6 relative h-32 rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                    <img src="{{ asset('images/cargo-hero.jpg') }}" alt="Cargo Go Maritime Terminal" class="h-full w-full object-cover anim-ken-burns">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent flex items-end p-3.5">
+                        <p class="text-xs font-medium text-white">Real-time ocean, air, and overland cargo tracking.</p>
+                    </div>
+                </div>
+
+                <div class="mb-7">
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
+                    <p class="mt-1.5 text-sm text-slate-500">Enter your credentials to access your logistics workspace.</p>
+                </div>
+
+                @if(session('status'))
+                <div class="mb-5 rounded-lg bg-emerald-50 border border-emerald-200 p-3.5">
+                    <p class="text-xs font-medium text-emerald-800">{{ session('status') }}</p>
+                </div>
+                @endif
+
+                @if($errors->any())
+                <div class="mb-5 rounded-lg bg-rose-50 border border-rose-200 p-3.5">
+                    <ul class="text-xs text-rose-800 space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                <form method="POST" action="{{ route('login') }}" class="space-y-4" onsubmit="setLoadingState()">
+                    @csrf
                     <div>
-                        <span class="block text-base font-bold tracking-tight text-white leading-none">Cargo Go</span>
-                        <span class="block text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-0.5">Sistem Informasi Logistik</span>
-                    </div>
-                </div>
-
-                <div class="mb-5">
-                    <h2 class="text-lg font-bold text-white tracking-tight">Pelacakan Kargo Real-Time</h2>
-                    <p class="text-xs text-slate-400 mt-1">Platform manajemen status pengiriman, rute pelabuhan, dan pemantauan anomali perjalanan.</p>
-                </div>
-
-                {{-- Real-World Animated Tracking Waybill Preview Card --}}
-                <div class="rounded-xl bg-slate-800/80 border border-slate-700/80 p-4 shadow-inner space-y-3">
-                    <div class="flex items-center justify-between pb-2.5 border-b border-slate-700/70">
-                        <div>
-                            <span class="text-[10px] uppercase font-semibold text-slate-400 block">Nomor Resi / Waybill</span>
-                            <span class="text-xs font-mono font-bold text-sky-400">CG-2024-9102</span>
-                        </div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            IN TRANSIT
-                        </span>
+                        <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email address</label>
+                        <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 outline-none transition"
+                            placeholder="name@company.com">
                     </div>
 
-                    {{-- Origin & Destination --}}
-                    <div class="space-y-2 text-xs">
-                        <div class="flex items-start gap-2.5">
-                            <div class="h-5 w-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
-                                A
-                            </div>
-                            <div>
-                                <span class="font-semibold text-white block">Tanjung Priok, Jakarta</span>
-                                <span class="text-[10px] text-slate-400 font-mono">Berangkat: 28 Nov 08:30 WIB</span>
-                            </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="password" class="block text-xs font-semibold text-slate-700">Password</label>
                         </div>
-
-                        {{-- Animated Progress Route --}}
-                        <div class="pl-2.5 py-1">
-                            <div class="w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
-                                <div class="bg-gradient-to-r from-sky-400 to-emerald-400 h-1.5 rounded-full anim-progress"></div>
-                            </div>
-                            <span class="text-[10px] text-slate-400 font-mono mt-1 block">Posisi: Selat Malaka (Kecepatan 18 knots)</span>
-                        </div>
-
-                        <div class="flex items-start gap-2.5">
-                            <div class="h-5 w-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
-                                B
-                            </div>
-                            <div>
-                                <span class="font-semibold text-white block">Tanjung Perak, Surabaya</span>
-                                <span class="text-[10px] text-emerald-400 font-mono">Estimasi Tiba: Tepat Waktu</span>
-                            </div>
+                        <div class="relative">
+                            <input type="password" name="password" id="password" required autocomplete="current-password"
+                                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 outline-none transition"
+                                placeholder="••••••••">
+                            <button type="button" onclick="togglePassword()" aria-label="Toggle password visibility"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition">
+                                <svg id="eyeIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </button>
                         </div>
                     </div>
 
-                    {{-- Live Telemetry Status --}}
-                    <div class="pt-2.5 border-t border-slate-700/70 flex items-center justify-between text-[10px] text-slate-400">
-                        <span class="flex items-center gap-1">
-                            <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-                            </svg>
-                            Cuaca Tujuan: 27°C Cerah
-                        </span>
-                        <span class="font-mono text-emerald-400">API Active</span>
+                    <div class="flex items-center justify-between pt-0.5">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" name="remember" id="remember" class="h-4 w-4 rounded border-slate-300 text-[#0F172A] focus:ring-[#0F172A]">
+                            <span class="text-xs text-slate-600">Keep me signed in</span>
+                        </label>
                     </div>
-                </div>
-            </div>
 
-            {{-- UAS Info Badge --}}
-            <div class="mt-6 pt-4 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
-                <span>Final Project UAS Web 2</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">Laravel 12</span>
-            </div>
-        </div>
-
-        {{-- Right Column: Clean Form & UAS One-Click Role Switcher --}}
-        <div class="md:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
-
-            <div class="mb-6">
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in to your account</h1>
-                <p class="text-xs text-slate-500 mt-1">Gunakan akun sesuai peran (Role) untuk melihat perbedaan fungsi pada sistem.</p>
-            </div>
-
-            {{-- TOMBOL CEPAT DEMO UAS (Sangat memudahkan saat presentasi di depan dosen!) --}}
-            <div class="mb-6 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                        <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                        Pilih Akun Demo (Ujian UAS)
-                    </span>
-                    <span class="text-[10px] text-slate-400">Klik untuk isi otomatis</span>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="pilihAkun('admin@cargotrace.com', 'password', this)"
-                        class="btn-demo py-2 px-2 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition">
-                        <span class="block text-[11px] font-bold text-slate-800 flex items-center gap-1">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Admin
-                        </span>
-                        <span class="block text-[9px] text-slate-400 mt-0.5">Kelola Semua</span>
-                    </button>
-
-                    <button type="button" onclick="pilihAkun('operator@cargotrace.com', 'password', this)"
-                        class="btn-demo py-2 px-2 rounded-lg border border-slate-300 bg-white hover:border-blue-500 hover:bg-blue-50/50 text-left transition">
-                        <span class="block text-[11px] font-bold text-slate-800 flex items-center gap-1">
-                            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> Operator
-                        </span>
-                        <span class="block text-[9px] text-slate-400 mt-0.5">Operasional</span>
-                    </button>
-
-                    <button type="button" onclick="pilihAkun('customer@cargotrace.com', 'password', this)"
-                        class="btn-demo py-2 px-2 rounded-lg border border-slate-300 bg-white hover:border-indigo-500 hover:bg-indigo-50/50 text-left transition">
-                        <span class="block text-[11px] font-bold text-slate-800 flex items-center gap-1">
-                            <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span> Customer
-                        </span>
-                        <span class="block text-[9px] text-slate-400 mt-0.5">Lacak Resi</span>
-                    </button>
-                </div>
-            </div>
-
-            {{-- Alert Messages --}}
-            @if(session('status'))
-            <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3">
-                <p class="text-xs text-emerald-800">{{ session('status') }}</p>
-            </div>
-            @endif
-
-            @if($errors->any())
-            <div class="mb-4 rounded-lg bg-rose-50 border border-rose-200 p-3">
-                <ul class="text-xs text-rose-800 space-y-1">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-            @endif
-
-            {{-- Login Form --}}
-            <form method="POST" action="{{ route('login') }}" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Email address</label>
-                    <input type="email" name="email" id="email" value="{{ old('email', 'admin@cargotrace.com') }}" required autofocus
-                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition"
-                        placeholder="name@company.com">
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label for="password" class="block text-xs font-semibold text-slate-700">Password</label>
-                    </div>
-                    <div class="relative">
-                        <input type="password" name="password" id="password" value="password" required
-                            class="w-full rounded-lg border border-slate-300 px-3.5 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0F172A] focus:ring-1 focus:ring-[#0F172A] outline-none transition"
-                            placeholder="••••••••">
-                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
-                            <svg id="eyeIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <div class="pt-2">
+                        <button type="submit" id="submitBtn"
+                            class="w-full rounded-lg bg-[#0F172A] hover:bg-slate-800 active:scale-[0.99] text-white py-2.5 px-4 text-sm font-semibold shadow-sm transition-all duration-150 flex items-center justify-center gap-2 group">
+                            <span id="submitText">Sign in</span>
+                            <svg id="submitArrow" class="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
                         </button>
                     </div>
-                </div>
+                </form>
 
-                <div class="flex items-center justify-between pt-1">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="remember" id="remember" checked class="rounded border-slate-300 text-[#0F172A] focus:ring-[#0F172A]">
-                        <span class="text-xs text-slate-600">Ingat saya</span>
-                    </label>
-                </div>
+                <p class="mt-7 text-center text-xs text-slate-500">
+                    New customer?
+                    <a href="{{ route('register') }}" class="font-semibold text-[#0F172A] hover:underline ml-0.5">Create an account</a>
+                </p>
+            </div>
 
-                <div class="pt-2">
-                    <button type="submit" class="w-full rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white py-2.5 px-4 text-sm font-semibold shadow-sm transition">
-                        Sign in
-                    </button>
-                </div>
-            </form>
-
-            <p class="mt-6 text-center text-xs text-slate-500">
-                Belum punya akun pelanggan? <a href="{{ route('register') }}" class="font-semibold text-[#0F172A] hover:underline">Daftar Akun Customer</a>
-            </p>
+            {{-- Footer --}}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-100">
+                <span>&copy; {{ date('Y') }} Cargo Go Logistics</span>
+                <span class="font-mono">Global Shipment Visibility</span>
+            </div>
         </div>
+
+        {{-- Right Pane: HD Maritime Container Port Photography with Subtle Motion --}}
+        <div class="hidden lg:block lg:col-span-7 relative overflow-hidden bg-slate-900">
+            <img src="{{ asset('images/cargo-hero.jpg') }}"
+                 alt="Cargo Go Maritime Container Terminal"
+                 class="absolute inset-0 h-full w-full object-cover object-center anim-ken-burns">
+
+            {{-- Subtle Natural Gradient Scrim for Text Contrast --}}
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/10"></div>
+
+            {{-- Editorial Caption Overlay --}}
+            <div class="relative z-10 h-full flex flex-col justify-end p-12 xl:p-16 text-white">
+                <div class="max-w-lg space-y-3 anim-enter-delay">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/90">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        <span>Maritime, Air &amp; Overland Freight</span>
+                    </div>
+                    <h2 class="text-2xl xl:text-3xl font-semibold tracking-tight leading-snug text-white">
+                        End-to-end freight visibility from port departure to final delivery.
+                    </h2>
+                    <p class="text-xs font-mono text-slate-300 tracking-wide">
+                        SINGAPORE &bull; TANJUNG PRIOK &bull; SHANGHAI &bull; ROTTERDAM &bull; LOS ANGELES
+                    </p>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        function pilihAkun(email, password, element) {
-            document.getElementById('email').value = email;
-            document.getElementById('password').value = password;
-
-            document.querySelectorAll('.btn-demo').forEach(btn => {
-                btn.classList.remove('border-[#0F172A]', 'bg-slate-100');
-            });
-            if (element) {
-                element.classList.add('border-[#0F172A]', 'bg-slate-100');
-            }
-        }
-
         function togglePassword() {
             const pass = document.getElementById('password');
             const eye = document.getElementById('eyeIcon');
@@ -262,6 +192,16 @@
                 pass.type = 'password';
                 eye.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />';
             }
+        }
+
+        function setLoadingState() {
+            const btn = document.getElementById('submitBtn');
+            const text = document.getElementById('submitText');
+            const arrow = document.getElementById('submitArrow');
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-wait');
+            text.textContent = 'Signing in...';
+            arrow.classList.add('hidden');
         }
     </script>
 </body>

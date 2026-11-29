@@ -50,33 +50,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Academic Group Scenario Presets (UAS Slide 23)
+    | Regional Corridor Presets
     |--------------------------------------------------------------------------
     */
     'scenario_presets' => [
         'default' => [
-            'name' => 'Default / Standard',
+            'name' => 'Standard Global',
             'low' => 6,
             'medium' => 24,
             'corridor' => 'Global Multi-lane',
             'main_exception' => 'PORT_CONGESTION',
         ],
         'group_a' => [
-            'name' => 'Group A (SE Asia → Europe)',
+            'name' => 'SE Asia → Europe',
             'low' => 4,
             'medium' => 12,
             'corridor' => 'Singapore / Tanjung Priok → Rotterdam',
             'main_exception' => 'CUSTOMS_HOLD',
         ],
         'group_b' => [
-            'name' => 'Group B (Asia → North America)',
+            'name' => 'Asia → North America',
             'low' => 6,
             'medium' => 18,
             'corridor' => 'Shanghai → Los Angeles',
             'main_exception' => 'WEATHER_DELAY',
         ],
         'group_c' => [
-            'name' => 'Group C (SE Asia → Australia / Global)',
+            'name' => 'SE Asia → Oceania',
             'low' => 8,
             'medium' => 24,
             'corridor' => 'Singapore / Dubai → Frankfurt / Sydney',

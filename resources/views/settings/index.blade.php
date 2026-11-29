@@ -7,14 +7,14 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-            <div class="flex items-center gap-2">
-                <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Logistics Rules & Scenario Engine</h1>
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-900 text-white font-mono">
-                    UAS Evaluator Ready
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Logistics Rules & Thresholds</h1>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
+                    Active Policy
                 </span>
             </div>
             <p class="text-sm text-slate-500 mt-1">
-                Configure deterministic delay thresholds, examine multi-hop lifecycle rules, and toggle academic group scenario presets.
+                Configure delay severity thresholds, inspect transit lifecycle transitions, and switch regional corridor presets.
             </p>
         </div>
         <div class="flex items-center gap-3">
@@ -27,29 +27,27 @@
         </div>
     </div>
 
-    {{-- ========================================================================= --}}
-    {{-- ACADEMIC GROUP SCENARIO PRESET SWITCHER (UAS Slide 23)                   --}}
-    {{-- ========================================================================= --}}
-    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-xl p-6 shadow-md">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-700">
+    {{-- Regional Corridor Scenario Presets --}}
+    <div class="bg-[#0F172A] text-white rounded-xl p-6 shadow-sm border border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-800">
             <div>
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Academic Evaluation Control (Slide 23)</span>
-                <h2 class="text-lg font-bold tracking-tight text-white mt-0.5">Quick Group Scenario Switcher</h2>
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Operational Profiles</span>
+                <h2 class="text-lg font-bold tracking-tight text-white mt-0.5">Regional Corridor Presets</h2>
                 <p class="text-xs text-slate-300 mt-1">
-                    Select your assigned team scenario to instantly update delay thresholds, primary corridor, and reclassify all active shipments in real-time.
+                    Select a corridor profile to adjust delay severity thresholds and recalculate active shipment classifications in real-time.
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-300">Active Scenario:</span>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500 text-white shadow-sm">
-                    ● {{ strtoupper(str_replace('_', ' ', $activePreset ?? 'default')) }}
+                <span class="text-xs text-slate-400">Active Profile:</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    {{ $scenarioPresets[$activePreset ?? 'default']['name'] ?? 'Standard Global' }}
                 </span>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
             @foreach($scenarioPresets as $key => $preset)
-            <div class="p-4 rounded-lg border {{ ($activePreset ?? 'default') === $key ? 'border-emerald-400 bg-slate-800/90 shadow-md' : 'border-slate-700 bg-slate-800/40 hover:bg-slate-800/70' }} transition flex flex-col justify-between">
+            <div class="p-4 rounded-lg border {{ ($activePreset ?? 'default') === $key ? 'border-emerald-400 bg-slate-800/90 shadow-md' : 'border-slate-700/80 bg-slate-800/40 hover:bg-slate-800/70' }} transition flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="font-bold text-xs text-white">{{ $preset['name'] }}</span>
@@ -62,15 +60,15 @@
                     <div class="text-[11px] text-slate-300 space-y-1 mb-3">
                         <div>Thresholds: <strong class="text-white font-mono">Low {{ $preset['low'] }}h &bull; Med {{ $preset['medium'] }}h</strong></div>
                         <div class="text-[10px] text-slate-400">Corridor: {{ $preset['corridor'] }}</div>
-                        <div class="text-[10px] text-amber-300">Main Focus: {{ $preset['main_exception'] }}</div>
+                        <div class="text-[10px] text-amber-300">Primary Risk: {{ $preset['main_exception'] }}</div>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('settings.preset') }}">
                     @csrf
                     <input type="hidden" name="preset" value="{{ $key }}">
-                    <button type="submit" class="w-full text-center py-1.5 px-3 rounded text-xs font-semibold {{ ($activePreset ?? 'default') === $key ? 'bg-emerald-500 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200' }} transition">
-                        {{ ($activePreset ?? 'default') === $key ? 'Current Active' : 'Switch to ' . strtoupper(str_replace('_', ' ', $key)) }}
+                    <button type="submit" class="w-full text-center py-1.5 px-3 rounded text-xs font-semibold {{ ($activePreset ?? 'default') === $key ? 'bg-emerald-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200' }} transition">
+                        {{ ($activePreset ?? 'default') === $key ? 'Active Profile' : 'Activate Profile' }}
                     </button>
                 </form>
             </div>
@@ -155,7 +153,7 @@
                 </form>
             </div>
 
-            {{-- TWO External APIs Panel (Slide 09: "dua disarankan") --}}
+            {{-- External Telemetry Integrations --}}
             <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
