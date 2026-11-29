@@ -49,8 +49,8 @@
 
         <div class="flex items-center gap-2">
             <button onclick="window.print()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition print:hidden">
-                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24-3.328 2.062-6.19 5.28-6.19s5.52 2.862 5.28 6.19m-10.56 0A12.001 12.001 0 0012 21c3.159 0 6.03-1.22 8.16-3.171m-16.32 0A11.963 11.963 0 0112 15c3.159 0 6.03 1.22 8.16 3.171" />
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75V4.5a2.25 2.25 0 012.25-2.25h6a2.25 2.25 0 012.25 2.25v2.25m-10.5 0h10.5m-10.5 0A2.25 2.25 0 004.5 9v6a2.25 2.25 0 002.25 2.25h.75m10.5 0h.75a2.25 2.25 0 002.25-2.25V9a2.25 2.25 0 00-2.25-2.25m-12 9h13.5m-13.5 0v3.75a1.5 1.5 0 001.5 1.5h10.5a1.5 1.5 0 001.5-1.5V15.75" />
                 </svg>
                 Print Waybill
             </button>

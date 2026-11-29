@@ -1,4 +1,4 @@
-name: CargoTrace CI/CD Pipeline
+name: Cargo Go CI/CD Pipeline
 
 on:
   push:

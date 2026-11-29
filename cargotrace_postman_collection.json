@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "cargotrace-meridian-api",
-    "name": "CargoTrace (Meridian) REST API",
+    "name": "Cargo Go REST API",
     "description": "Production-Grade Global Shipment Visibility & Tracking Platform REST API Collection.\n\nIncludes Authentication (Sanctum Tokens), Multi-Tenant Role Isolation, Strict State Machine Validation, Real-time Tracking Events, Exception Incident Logging, and Master Data endpoints.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

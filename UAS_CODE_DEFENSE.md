@@ -1,5 +1,5 @@
 # PANDUAN WAWANCARA KEPEMILIKAN KODE & ARSITEKTUR
-## CARGOTRACE / MERIDIAN (UAS Web Programming 2)
+## CARGO GO (UAS Web Programming 2)
 
 Dokumen ini disusun untuk mempersiapkan mahasiswa dalam **wawancara kepemilikan kode (code ownership defense)** dan demo langsung di hadapan dosen penguji.
 

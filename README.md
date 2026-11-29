@@ -1,11 +1,11 @@
-# Meridian / CargoTrace — Global Shipment Visibility & Tracking Platform
+# Cargo Go — Global Logistics & Shipment Management Platform
 
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php&logoColor=white)](https://www.php.net/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Sanctum](https://img.shields.io/badge/Auth-Laravel_Sanctum-blue?style=flat)](https://laravel.com/docs/sanctum)
 [![Leaflet](https://img.shields.io/badge/Maps-Leaflet.js_%2B_OSM-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests](https://img.shields.io/badge/Tests-32%20Passed%20(100%25)-emerald?style=flat)](#testing--verification)
+[![Tests](https://img.shields.io/badge/Tests-37%20Passed%20(100%25)-emerald?style=flat)](#testing--verification)
 
 > **Enterprise Global Logistics Tracking & Operations Management System** built with **Laravel 12**, **Service Layer Pattern**, **Role-Based Access Control (Policies/Gates)**, **Deterministic Delay & ETA Engine**, **Append-Only Tracking History**, **Leaflet.js + OpenStreetMap**, and a **RESTful API powered by Laravel Sanctum**.
 
@@ -33,7 +33,7 @@ Designed following the timeless, clean 2D aesthetic of modern Scandinavian / Swi
 
 ## 1. Architecture & Design Principles
 
-CargoTrace enforces strict separation of concerns through a layered architectural pattern:
+Cargo Go enforces strict separation of concerns through a layered architectural pattern:
 
 ```
 [ HTTP Layer / Web Request / REST Client ]
