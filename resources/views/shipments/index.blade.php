@@ -19,8 +19,19 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Shipments</h1>
-            <p class="text-sm text-slate-500 mt-1">Manage, filter, and trace freight cargo across all transport lanes.</p>
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                    {{ auth()->user()->isCustomer() ? 'My Consignments' : 'Shipments Management' }}
+                </h1>
+                @if(auth()->user()->isCustomer())
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        Customer Portal
+                    </span>
+                @endif
+            </div>
+            <p class="text-sm text-slate-500 mt-1">
+                {{ auth()->user()->isCustomer() ? 'Track your active cargo deliveries, milestones, and arrival schedules.' : 'Manage, filter, and trace freight cargo across all global transport lanes.' }}
+            </p>
         </div>
         @if(in_array(auth()->user()->role->value, ['admin', 'operator']))
         <div>

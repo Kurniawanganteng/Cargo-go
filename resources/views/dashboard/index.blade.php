@@ -70,11 +70,42 @@
     {{-- Page Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
         <div>
-            <h1 class="text-xl font-bold tracking-tight text-[#0F172A]">Operations Dashboard</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Shipment tracking, fleet status, and exception monitoring.</p>
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-xl font-bold tracking-tight text-[#0F172A]">
+                    @if(auth()->user()->isCustomer())
+                        Customer Consignment Portal
+                    @elseif(auth()->user()->isOperator())
+                        Logistics Operations Console
+                    @else
+                        Operations Dashboard
+                    @endif
+                </h1>
+                @if(auth()->user()->isCustomer())
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        Customer View
+                    </span>
+                @elseif(auth()->user()->isOperator())
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                        Operator View
+                    </span>
+                @else
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Admin View
+                    </span>
+                @endif
+            </div>
+            <p class="text-sm text-slate-500 mt-0.5">
+                @if(auth()->user()->isCustomer())
+                    Real-time status, route maps, and delivery telemetry for {{ auth()->user()->name }}.
+                @elseif(auth()->user()->isOperator())
+                    Consignment management, milestone tracking, and exception resolution.
+                @else
+                    Multi-modal fleet distribution, route telemetry, and system-wide monitoring.
+                @endif
+            </p>
         </div>
         <div class="flex items-center gap-3">
-            <div class="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-lg px-3 py-2">
+            <div class="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-lg px-3 py-2 shadow-2xs">
                 <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -98,7 +129,7 @@
         {{-- Total Shipments --}}
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Fleet</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ auth()->user()->isCustomer() ? 'My Consignments' : 'Total Fleet' }}</span>
                 <span class="h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
                     <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0h-16.5m16.5 0h.01M3.75 7.5L5.625 3.75h12.75L20.25 7.5" />
@@ -111,7 +142,7 @@
             </div>
             <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
                 <span class="inline-block h-1.5 w-1.5 rounded-full bg-slate-400"></span>
-                <span>Active cargo under tracking</span>
+                <span>{{ auth()->user()->isCustomer() ? 'Total shipments under your account' : 'Active cargo under tracking' }}</span>
             </div>
         </div>
 
