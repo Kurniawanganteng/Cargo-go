@@ -480,41 +480,41 @@ class ShipmentSeeder extends Seeder
         // =========================================================================
         $customer1->notifications()->create([
             'id' => (string) Str::uuid(),
-            'type' => 'App\\Notifications\\ShipmentDelayAlert',
-            'data' => json_encode([
+            'type' => \App\Notifications\ShipmentAlertNotification::class,
+            'data' => [
                 'title' => 'Shipment Delayed: Weather Alert',
                 'message' => 'Shipment ' . $s2->shipment_number . ' is delayed by approximately 18 hours due to storm activity.',
                 'shipment_id' => $s2->id,
                 'shipment_number' => $s2->shipment_number,
                 'severity' => 'MEDIUM',
-            ]),
+            ],
             'read_at' => null,
             'created_at' => $now->copy()->subHours(10),
         ]);
 
         $customer1->notifications()->create([
             'id' => (string) Str::uuid(),
-            'type' => 'App\\Notifications\\ShipmentExceptionAlert',
-            'data' => json_encode([
+            'type' => \App\Notifications\ShipmentAlertNotification::class,
+            'data' => [
                 'title' => 'Customs Clearance Notice',
                 'message' => 'Shipment ' . $s3->shipment_number . ' at Frankfurt Airport requires documentation review.',
                 'shipment_id' => $s3->id,
                 'shipment_number' => $s3->shipment_number,
                 'severity' => 'HIGH',
-            ]),
+            ],
             'read_at' => null,
             'created_at' => $now->copy()->subHours(6),
         ]);
 
         $customer1->notifications()->create([
             'id' => (string) Str::uuid(),
-            'type' => 'App\\Notifications\\ShipmentDeliveredNotification',
-            'data' => json_encode([
+            'type' => \App\Notifications\ShipmentAlertNotification::class,
+            'data' => [
                 'title' => 'Shipment Successfully Delivered',
                 'message' => 'Shipment ' . $s4->shipment_number . ' has been safely delivered to Jakarta.',
                 'shipment_id' => $s4->id,
                 'shipment_number' => $s4->shipment_number,
-            ]),
+            ],
             'read_at' => $now->copy()->subDays(1),
             'created_at' => $now->copy()->subDays(2),
         ]);

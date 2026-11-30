@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // 3. Customer 1 (Primary Demo Customer)
+        // 3. Customer 1 (Primary Customer Account)
         User::firstOrCreate(
             ['email' => 'customer@cargotrace.com'],
             [

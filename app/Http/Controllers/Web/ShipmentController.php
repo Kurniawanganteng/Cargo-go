@@ -78,7 +78,7 @@ class ShipmentController extends Controller
 
         $timeline = $this->trackingService->getTimeline($shipment);
 
-        // Fetch weather for the latest known location or origin
+        // Latest known route coordinates for current marker
         $coords = null;
         $latestEvent = $shipment->latestTrackingEvent();
         if ($latestEvent?->coordinates) {
@@ -90,7 +90,15 @@ class ShipmentController extends Controller
             ];
         }
 
-        $weather = $coords ? $this->weatherService->getWeather($coords['lat'], $coords['lng']) : null;
+        // Destination coordinates for operational weather context
+        $weatherCoords = ($shipment->destination?->latitude && $shipment->destination?->longitude)
+            ? [
+                'lat' => (float) $shipment->destination->latitude,
+                'lng' => (float) $shipment->destination->longitude,
+            ]
+            : $coords;
+
+        $weather = $weatherCoords ? $this->weatherService->getWeather($weatherCoords['lat'], $weatherCoords['lng']) : null;
         $progress = $this->etaService->calculateProgress($shipment);
 
         // Map data structure for Leaflet / Google Maps

@@ -37,6 +37,8 @@ class HomeController extends Controller
             'ports' => $locations->where('type', 'PORT')->count(),
             'airports' => $locations->where('type', 'AIRPORT')->count(),
             'carriers' => $carriers->count(),
+            'active_shipments' => Shipment::where('current_status', '!=', 'DELIVERED')->count(),
+            'in_transit' => Shipment::where('current_status', 'IN_TRANSIT')->count(),
         ];
 
         $corridors = [
@@ -48,6 +50,9 @@ class HomeController extends Controller
                 'transit' => '11–14 Days',
                 'origin_code' => 'CNSHA',
                 'destination_code' => 'USLAX',
+                'focus_lat' => 32.5,
+                'focus_lng' => -175.0,
+                'focus_alt' => 2.1,
                 'description' => 'High-frequency container vessel corridor connecting East Asian manufacturing hubs to the US West Coast.',
             ],
             [
@@ -58,6 +63,9 @@ class HomeController extends Controller
                 'transit' => '21–26 Days',
                 'origin_code' => 'SGSIN',
                 'destination_code' => 'NLRTM',
+                'focus_lat' => 26.0,
+                'focus_lng' => 54.0,
+                'focus_alt' => 2.15,
                 'description' => 'Deep-sea maritime route linking Southeast Asian transshipment ports with Northern European terminals.',
             ],
             [
@@ -68,6 +76,9 @@ class HomeController extends Controller
                 'transit' => '16–24 Hours',
                 'origin_code' => 'SIN',
                 'destination_code' => 'FRA',
+                'focus_lat' => 28.0,
+                'focus_lng' => 60.0,
+                'focus_alt' => 2.05,
                 'description' => 'Time-definite air freighters serving high-value medical, automotive, and electronics cargo.',
             ],
             [
@@ -78,6 +89,9 @@ class HomeController extends Controller
                 'transit' => '1–2 Days',
                 'origin_code' => 'NLRTM',
                 'destination_code' => 'DEHAM',
+                'focus_lat' => 51.5,
+                'focus_lng' => 7.0,
+                'focus_alt' => 1.35,
                 'description' => 'Cross-border overland and rail distribution across European gateway ports and inland terminals.',
             ],
         ];
@@ -91,6 +105,37 @@ class HomeController extends Controller
             'lat' => (float) $loc->latitude,
             'lng' => (float) $loc->longitude,
         ])->values();
+
+        // Sanitized active freight lane arcs from live shipments (aggregate telemetry only, no customer PII)
+        $networkLanes = Shipment::with(['origin', 'destination', 'carrier'])
+            ->whereHas('origin')
+            ->whereHas('destination')
+            ->latest()
+            ->take(12)
+            ->get()
+            ->map(fn ($s) => [
+                'origin_code' => $s->origin->code,
+                'destination_code' => $s->destination->code,
+                'origin_lat' => (float) $s->origin->latitude,
+                'origin_lng' => (float) $s->origin->longitude,
+                'dest_lat' => (float) $s->destination->latitude,
+                'dest_lng' => (float) $s->destination->longitude,
+                'mode' => $s->carrier?->type?->value ?? 'SEA',
+                'status' => $s->current_status->value,
+                'is_delayed' => (bool) $s->is_delayed,
+            ])
+            ->values();
+
+        // Quick-track suggestion chips (public waybill identifiers only)
+        $sampleWaybills = Shipment::with(['origin', 'destination'])
+            ->latest()
+            ->take(3)
+            ->get()
+            ->map(fn ($s) => [
+                'number' => $s->shipment_number,
+                'lane' => ($s->origin?->code ?? 'ORG') . ' → ' . ($s->destination?->code ?? 'DST'),
+            ])
+            ->values();
 
         // Privacy-safe public waybill lookup by exact shipment number
         $trackingQuery = trim((string) $request->query('track', ''));
@@ -115,17 +160,30 @@ class HomeController extends Controller
                         'code' => $shipment->origin->code,
                         'city' => $shipment->origin->city,
                         'country' => $shipment->origin->country,
+                        'lat' => (float) $shipment->origin->latitude,
+                        'lng' => (float) $shipment->origin->longitude,
                     ] : null,
                     'destination' => $shipment->destination ? [
                         'name' => $shipment->destination->name,
                         'code' => $shipment->destination->code,
                         'city' => $shipment->destination->city,
                         'country' => $shipment->destination->country,
+                        'lat' => (float) $shipment->destination->latitude,
+                        'lng' => (float) $shipment->destination->longitude,
                     ] : null,
                     'expected_arrival' => $shipment->expected_arrival?->format('M d, Y · H:i'),
                     'estimated_arrival' => $shipment->estimated_arrival?->format('M d, Y · H:i'),
                     'is_delayed' => (bool) $shipment->is_delayed,
                     'delay_hours' => $shipment->delay_hours ? (int) round((float) $shipment->delay_hours) : null,
+                    'waypoints' => $shipment->trackingEvents
+                        ->filter(fn ($ev) => $ev->coordinates !== null)
+                        ->map(fn ($ev) => [
+                            'lat' => (float) $ev->coordinates['lat'],
+                            'lng' => (float) $ev->coordinates['lng'],
+                            'location' => $ev->location?->name ?? $ev->custom_location_name ?? 'Transit Checkpoint',
+                            'status' => $ev->status->label(),
+                        ])
+                        ->values(),
                     'events' => $shipment->trackingEvents
                         ->sortByDesc('occurred_at')
                         ->take(5)
@@ -148,6 +206,8 @@ class HomeController extends Controller
             'stats',
             'corridors',
             'networkHubs',
+            'networkLanes',
+            'sampleWaybills',
             'trackingQuery',
             'trackedShipment',
             'trackingNotFound'

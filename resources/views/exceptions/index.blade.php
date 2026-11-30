@@ -79,9 +79,19 @@
                         </td>
                         <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap space-x-2">
                             @if(in_array(auth()->user()->role->value, ['admin', 'operator']) && !$exception->isResolved() && Route::has('exceptions.update'))
+                            @if($exception->status->value === 'OPEN')
                             <form method="POST" action="{{ route('exceptions.update', $exception) }}" class="inline-block">
                                 @csrf
-                                @method('PUT')
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="INVESTIGATING">
+                                <button type="submit" class="inline-flex items-center text-xs font-semibold text-amber-700 hover:text-amber-900 hover:underline">
+                                    Investigate
+                                </button>
+                            </form>
+                            @endif
+                            <form method="POST" action="{{ route('exceptions.update', $exception) }}" class="inline-block">
+                                @csrf
+                                @method('PATCH')
                                 <input type="hidden" name="status" value="RESOLVED">
                                 <button type="submit" class="inline-flex items-center text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">
                                     Resolve

@@ -44,7 +44,7 @@ class SettingController extends Controller
     }
 
     /**
-     * Apply an academic group scenario preset (Slide 23).
+     * Apply a regional corridor threshold preset.
      */
     public function applyPreset(Request $request): RedirectResponse
     {
@@ -54,7 +54,7 @@ class SettingController extends Controller
         $presets = config('logistics.scenario_presets', []);
 
         if (!isset($presets[$presetKey])) {
-            return back()->with('error', 'Unknown group scenario preset.');
+            return back()->with('error', 'Unknown corridor preset.');
         }
 
         $preset = $presets[$presetKey];
@@ -82,7 +82,7 @@ class SettingController extends Controller
 
         return redirect()
             ->route('settings.index')
-            ->with('success', "Applied academic scenario preset: '{$preset['name']}'. Thresholds updated (Low: {$preset['low']}h, Medium: {$preset['medium']}h).");
+            ->with('success', "Applied corridor profile: '{$preset['name']}'. Thresholds updated (Low: {$preset['low']}h, Medium: {$preset['medium']}h).");
     }
 
     /**

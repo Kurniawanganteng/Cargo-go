@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Enums\ExceptionStatus;
+use App\Enums\UserRole;
 use App\Models\ShipmentException;
 use App\Models\Shipment;
+use App\Models\User;
+use App\Notifications\ShipmentAlertNotification;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -30,6 +33,20 @@ class ExceptionService
             $exception = $shipment->exceptions()->create($data);
 
             $this->auditService->log('created', $exception, null, $exception->toArray(), $userId);
+
+            $typeLabel = $exception->type->label();
+            $severity = $exception->severity->value;
+            $title = "Exception Logged: {$typeLabel}";
+            $message = "Shipment {$shipment->shipment_number} has a {$severity} severity incident ({$typeLabel}).";
+
+            if ($shipment->customer) {
+                $shipment->customer->notify(new ShipmentAlertNotification($shipment, $title, $message, $severity));
+            }
+
+            User::whereIn('role', [UserRole::ADMIN, UserRole::OPERATOR])
+                ->when($userId, fn ($q) => $q->where('id', '!=', $userId))
+                ->get()
+                ->each(fn ($staff) => $staff->notify(new ShipmentAlertNotification($shipment, $title, $message, $severity)));
 
             return $exception;
         });

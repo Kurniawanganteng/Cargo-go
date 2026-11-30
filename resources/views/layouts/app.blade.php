@@ -138,7 +138,14 @@
                     </nav>
 
                     {{-- User Info --}}
-                    <div class="flex-shrink-0 border-t border-slate-200 p-4 bg-slate-50/50">
+                    <div class="flex-shrink-0 border-t border-slate-200 p-4 bg-slate-50/50 space-y-3">
+                        <a href="{{ route('home') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:border-[#0F172A] hover:text-[#0F172A] transition">
+                            <span class="flex items-center gap-2">
+                                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582" /></svg>
+                                <span>3D Network Globe</span>
+                            </span>
+                            <span>&nearr;</span>
+                        </a>
                         <div class="flex items-center gap-3">
                             <div class="relative shrink-0">
                                 <div class="h-9 w-9 rounded-full bg-[#0F172A] flex items-center justify-center text-xs font-bold text-white shadow-xs">
@@ -182,14 +189,14 @@
         <div class="flex flex-1 flex-col overflow-hidden">
             {{-- Top Bar (mobile) --}}
             @auth
-            <header class="lg:hidden flex items-center justify-between h-16 px-4 border-b border-slate-200 bg-white">
-                <div class="flex items-center gap-2.5">
+            <header class="lg:hidden flex items-center justify-between h-16 px-4 border-b border-slate-200 bg-white print:hidden">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                     <div class="h-8 w-8 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
                         <span class="text-white text-xs font-bold tracking-widest" style="font-family:'Inter',sans-serif;letter-spacing:.12em">CG</span>
                     </div>
                     <span class="text-[15px] font-semibold text-[#0F172A] tracking-tight">Cargo Go</span>
-                </div>
-                <button onclick="document.getElementById('mobileSidebar').classList.toggle('hidden')" class="p-2 text-slate-500 hover:text-slate-700">
+                </a>
+                <button onclick="document.getElementById('mobileSidebar').classList.toggle('hidden')" class="p-2 text-slate-500 hover:text-slate-700" aria-label="Toggle Menu">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
                 </button>
             </header>
@@ -198,7 +205,7 @@
             <div id="mobileSidebar" class="hidden lg:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm" onclick="if(event.target === this) this.classList.add('hidden')">
                 <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl flex flex-col p-4">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-200">
-                        <div class="flex items-center gap-2.5">
+                        <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                             <div class="h-8 w-8 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
                                 <span class="text-white text-xs font-bold tracking-widest" style="font-family:'Inter',sans-serif;letter-spacing:.12em">CG</span>
                             </div>
@@ -206,33 +213,45 @@
                                 <span class="block text-[15px] font-semibold text-[#0F172A] tracking-tight leading-none">Cargo Go</span>
                                 <span class="block text-[10px] text-slate-400 font-medium tracking-wide uppercase leading-none mt-0.5">Logistics</span>
                             </div>
-                        </div>
-                        <button onclick="document.getElementById('mobileSidebar').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                        </a>
+                        <button onclick="document.getElementById('mobileSidebar').classList.add('hidden')" class="text-slate-400 hover:text-slate-600" aria-label="Close Menu">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                         </button>
                     </div>
 
                     <nav class="flex-1 overflow-y-auto py-4 space-y-1 text-sm">
-                        <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Dashboard</a>
-                        <a href="{{ route('shipments.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Shipments</a>
+                        <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('dashboard') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Dashboard</a>
+                        <a href="{{ route('shipments.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('shipments.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Shipments</a>
                         @if($role === 'admin' || $role === 'operator')
-                        <a href="{{ route('exceptions.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Exceptions</a>
+                        <a href="{{ route('exceptions.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('exceptions.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Exceptions</a>
                         @endif
-                        <a href="{{ route('notifications.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Notifications</a>
+                        <a href="{{ route('notifications.index') }}" class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('notifications.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">
+                            <span>Notifications</span>
+                            @if(auth()->user()->unreadNotifications->count() > 0)
+                            <span class="inline-flex items-center justify-center h-5 min-w-[1.25rem] px-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold">
+                                {{ auth()->user()->unreadNotifications->count() }}
+                            </span>
+                            @endif
+                        </a>
 
                         @if($role === 'admin')
                         <div class="pt-3">
                             <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Admin</p>
                         </div>
-                        <a href="{{ route('carriers.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Carriers</a>
-                        <a href="{{ route('locations.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Locations</a>
-                        <a href="{{ route('users.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Users</a>
-                        <a href="{{ route('audit-logs.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Audit Logs</a>
-                        <a href="{{ route('settings.index') }}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 hover:bg-slate-100">Logistics Rules</a>
+                        <a href="{{ route('carriers.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('carriers.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Carriers</a>
+                        <a href="{{ route('locations.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('locations.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Locations</a>
+                        <a href="{{ route('users.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('users.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Users</a>
+                        <a href="{{ route('audit-logs.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('audit-logs.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Audit Logs</a>
+                        <a href="{{ route('settings.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('settings.*') ? 'bg-[#0F172A] text-white' : 'text-slate-700 hover:bg-slate-100' }}">Logistics Rules</a>
                         @endif
                     </nav>
 
-                    <div class="pt-4 border-t border-slate-200">
+                    <div class="pt-4 border-t border-slate-200 space-y-2">
+                        <div class="px-3 py-1">
+                            <p class="text-xs font-semibold text-slate-900 truncate">{{ auth()->user()->name }}</p>
+                            <p class="text-[11px] font-mono text-slate-400 uppercase">{{ $role }}</p>
+                        </div>
+                        <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">3D Network Globe &nearr;</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-lg">Sign Out</button>

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ShipmentStatus;
 use App\Models\Shipment;
 use App\Models\TrackingEvent;
+use App\Notifications\ShipmentAlertNotification;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -74,7 +75,28 @@ class TrackingService
             // Recalculate delay if ETA might have changed
             if (isset($data['estimated_arrival'])) {
                 $shipment->update(['estimated_arrival' => $data['estimated_arrival']]);
-                $this->etaService->recalculateDelay($shipment->fresh());
+                $freshShipment = $this->etaService->recalculateDelay($shipment->fresh());
+
+                if ($freshShipment->is_delayed && $freshShipment->customer) {
+                    $delayHours = (int) round((float) ($freshShipment->delay_hours ?? 0));
+                    $freshShipment->customer->notify(new ShipmentAlertNotification(
+                        $freshShipment,
+                        'Shipment ETA Delay Alert',
+                        "Shipment {$freshShipment->shipment_number} estimated arrival is now delayed by ~{$delayHours} hours.",
+                        $freshShipment->delay_severity?->value ?? 'MEDIUM'
+                    ));
+                }
+            }
+
+            // Notify customer upon delivery completion
+            if ($newStatus === ShipmentStatus::DELIVERED && $shipment->customer) {
+                $destName = $shipment->destination?->city ?? $shipment->destination?->name ?? 'destination terminal';
+                $shipment->customer->notify(new ShipmentAlertNotification(
+                    $shipment,
+                    'Shipment Successfully Delivered',
+                    "Shipment {$shipment->shipment_number} has been delivered to {$destName}.",
+                    null
+                ));
             }
 
             // Audit log for the event itself

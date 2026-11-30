@@ -4,9 +4,7 @@
 
 @section('content')
 @php
-    $markAllUrl = Route::has('notifications.markAllAsRead')
-        ? route('notifications.markAllAsRead')
-        : (Route::has('notifications.mark-all-read') ? route('notifications.mark-all-read') : url('/notifications/mark-all-as-read'));
+    $markAllUrl = route('notifications.readAll');
 @endphp
 
 <div class="px-4 sm:px-6 lg:px-8 py-8 max-w-4xl mx-auto space-y-6">
@@ -38,15 +36,20 @@
             @forelse($notifications as $notification)
                 @php
                     $isUnread = is_null($notification->read_at);
-                    $data = $notification->data ?? [];
+                    $rawData = $notification->data ?? [];
+                    if (is_string($rawData)) {
+                        $decoded = json_decode($rawData, true);
+                        $data = is_array($decoded) ? $decoded : ['message' => $rawData];
+                    } else {
+                        $data = is_array($rawData) ? $rawData : [];
+                    }
                     $title = $data['title'] ?? $data['subject'] ?? 'System Notification';
-                    $message = $data['message'] ?? $data['body'] ?? (is_string($data) ? $data : 'No description provided.');
+                    $message = $data['message'] ?? $data['body'] ?? 'No description provided.';
                     $shipmentId = $data['shipment_id'] ?? null;
                     $shipmentNumber = $data['shipment_number'] ?? null;
+                    $severity = $data['severity'] ?? null;
 
-                    $singleReadUrl = Route::has('notifications.markAsRead')
-                        ? route('notifications.markAsRead', $notification->id)
-                        : url("/notifications/{$notification->id}/read");
+                    $singleReadUrl = route('notifications.read', $notification->id);
                 @endphp
 
                 <div class="p-5 flex items-start gap-4 transition {{ $isUnread ? 'bg-slate-50/70' : 'bg-white hover:bg-slate-50/40' }}">
@@ -75,8 +78,8 @@
                         </p>
 
                         <div class="mt-2.5 flex items-center gap-3">
-                            @if($shipmentNumber)
-                                <a href="{{ url('/shipments/' . ($shipmentId ?? '')) }}" class="font-mono text-xs font-semibold text-[#0F172A] hover:underline">
+                            @if($shipmentNumber && $shipmentId)
+                                <a href="{{ route('shipments.show', $shipmentId) }}" class="font-mono text-xs font-semibold text-[#0F172A] hover:underline">
                                     View Shipment {{ $shipmentNumber }} &rarr;
                                 </a>
                             @endif

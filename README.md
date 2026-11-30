@@ -4,12 +4,13 @@
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php&logoColor=white)](https://www.php.net/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Sanctum](https://img.shields.io/badge/Auth-Laravel_Sanctum-blue?style=flat)](https://laravel.com/docs/sanctum)
+[![3D Globe](https://img.shields.io/badge/3D_Globe-Globe.GL-0EA5E9?style=flat)](https://globe.gl/)
 [![Leaflet](https://img.shields.io/badge/Maps-Leaflet.js_%2B_OSM-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests](https://img.shields.io/badge/Tests-40%20Passed%20(100%25)-emerald?style=flat)](#testing--verification)
+[![Tests](https://img.shields.io/badge/Tests-46%20Passed%20(156%20Assertions)-emerald?style=flat)](#10-testing--verification)
 
-> **Enterprise Global Logistics Tracking & Operations Management System** built with **Laravel 12**, **Service Layer Pattern**, **Role-Based Access Control (Policies/Gates)**, **Deterministic Delay & ETA Engine**, **Append-Only Tracking History**, **Leaflet.js + OpenStreetMap**, and a **RESTful API powered by Laravel Sanctum**.
+> **Enterprise Global Logistics Tracking & Operations Management System** built with **Laravel 12**, **Service Layer Pattern**, **Role-Based Access Control (Policies/Gates)**, **Deterministic Delay & ETA Engine**, **Append-Only Tracking History**, **Interactive 3D Network Globe (Globe.GL + Three.js)**, **Leaflet.js + OpenStreetMap**, and a **RESTful API powered by Laravel Sanctum**.
 
-Designed following the timeless, clean 2D aesthetic of modern Scandinavian / Swiss design systems (inspired by Linear and Flexport): crisp off-white `#F8FAFC`, 1px borders `#E2E8F0`, deep slate/navy `#0F172A` brand palette, Inter typography, and JetBrains Mono for telemetry.
+Designed around a clean modern operations architecture: an interactive 3D global freight command globe at `/`, paired with a high-contrast Scandinavian/Swiss workspace palette (`#F8FAFC` off-white, `#E2E8F0` hairlines, `#0F172A` slate/navy brand surfaces, Inter UI typography, and JetBrains Mono telemetry).
 
 ---
 
@@ -20,14 +21,14 @@ Designed following the timeless, clean 2D aesthetic of modern Scandinavian / Swi
 3. [Deterministic ETA & Delay Engine](#3-deterministic-eta--delay-engine)
 4. [Entity Relationship Diagram (ERD) & Data Dictionary](#4-entity-relationship-diagram-erd--data-dictionary)
 5. [Role-Based Access Control (RBAC) Matrix](#5-role-based-access-control-rbac-matrix)
-6. [Interactive Maps & External Weather API](#6-interactive-maps--external-weather-api)
+6. [Interactive 3D Globe, Maps & External APIs](#6-interactive-3d-globe-maps--external-apis)
 7. [REST API Documentation & Postman Collection](#7-rest-api-documentation--postman-collection)
-8. [Demo Accounts](#8-demo-accounts)
-9. [Installation & Setup Guide](#9-installation--setup-guide)
+8. [Starter Accounts](#8-starter-accounts)
+9. [Installation, GitHub & Cloud Hosting Guide](#9-installation-github--cloud-hosting-guide)
 10. [Testing & Verification](#10-testing--verification)
 11. [Third-Party Libraries & Attribution](#11-third-party-libraries--attribution)
 12. [Known Limitations & Future Roadmap](#12-known-limitations--future-roadmap)
-13. [Code Ownership & Architecture Defense Guide](#13-code-ownership--architecture-defense-guide)
+13. [Architecture Reference & Design Summary](#13-architecture-reference--design-summary)
 
 ---
 
@@ -252,19 +253,21 @@ Server-side authorization is strictly enforced via Laravel Policies (`ShipmentPo
 
 ---
 
-## 6. Interactive Maps & External Weather API
+## 6. Interactive 3D Globe, Maps & External APIs
 
-### Leaflet.js + OpenStreetMap (OSM)
-- **Origin Waypoint:** Highlighted with an emerald green pulse marker.
-- **Destination Waypoint:** Marked with a red terminal beacon marker.
-- **Checkpoint Events:** Intermediate tracking events with chronological timestamps, waypoint names, and status popups.
-- **Route Polyline:** Dashed navy geodesic path connecting all nodes with automatic viewport bounding (`map.fitBounds`).
-- **Attribution:** Fully compliant OpenStreetMap contributors credit.
+### Interactive 3D International Globe (`/` via Globe.GL + Three.js)
+- **Dual-Mode Satellite Earth:** Toggle seamlessly between **Daylight Terrain** (Blue Marble + topography) and **Night Ops** textures with atmospheric rim glow.
+- **Floating Trade Corridors & Telemetry HUD:** Filter transpacific maritime, Asia–Europe sea lanes, intercontinental air express, and European overland corridors with animated camera fly-to (`pointOfView`), live database hub metrics, and interactive beacon inspection.
+- **Public Privacy-Safe Waybill Lookup:** Search active waybill numbers directly from the globe command bar to plot the corridor arc, progress percentage, and recent custody milestones while strictly redacting private customer names and manifest notes.
 
-### Open-Meteo Weather Integration (`WeatherService.php`)
-- Queries Open-Meteo's free REST endpoint at destination coordinates (`latitude`, `longitude`).
-- **Resilience:** Guaranteed 5-second connection timeout, `try/catch` fallback returning `null`, and 30-minute caching via Laravel `Cache::remember`.
-- External API network outages **never** crash or stall page rendering.
+### Leaflet.js + OpenStreetMap (Operations Dashboard & Route Detail)
+- **Antimeridian-Safe Transpacific Rendering:** Longitude unwrapping ensures Pacific routes (e.g., Shanghai `CNSHA` $\to$ Los Angeles `USLAX`) cross the International Date Line naturally without wrapping backwards across Africa.
+- **Origin / Checkpoint / Destination Beacons:** Color-coded markers, animated delay indicators, chronological waypoint popups, and automatic viewport fitting.
+- **Attribution:** Compliant OpenStreetMap contributors credit.
+
+### Open-Meteo Weather & Geocoding Integration (`WeatherService.php`, `GeocodingService.php`)
+- Queries Open-Meteo's free Forecast and Geocoding REST endpoints via Laravel HTTP Client.
+- **Resilience:** 5-second timeout, `try/catch` fallback (with port dictionary fallback for geocoding), and response caching (30m weather, 7d geocoding). External API outages never stall page rendering.
 
 ---
 
@@ -301,63 +304,73 @@ A complete Postman file is included in the project root:
 
 ---
 
-## 8. Demo Accounts
+## 8. Starter Accounts
 
-All accounts share the default development password: `password`.
+All seeded accounts share the default development password: `password`.
 
 | Role | Email Address | Password | Intended Use Case |
 |---|---|---|---|
 | **Administrator** | `admin@cargotrace.com` | `password` | Master configuration, carrier/location management, audit logs, all shipments |
-| **Logistics Operator** | `operator@cargotrace.com` | `password` | Daily operations: create shipments, log tracking events, report exceptions |
+| **Logistics Operator** | `operator@cargotrace.com` | `password` | Daily operations: create shipments, log tracking events, report & resolve exceptions |
 | **Customer #1** | `customer@cargotrace.com` | `password` | Acme Global Imports: tracks transpacific & European container consignments |
-| **Customer #2** | `customer2@cargotrace.com` | `password` | Nordic Pacific Trading: used to verify customer isolation and multi-tenancy |
+| **Customer #2** | `customer2@cargotrace.com` | `password` | Nordic Pacific Trading: verifies customer isolation and multi-tenancy |
 
 ---
 
-## 9. Installation & Setup Guide
+## 9. Installation, GitHub & Cloud Hosting Guide
 
-### Prerequisites
-- PHP 8.2 or 8.3+ with `pdo_sqlite` / `pdo_mysql`, `curl`, `mbstring`, `openssl`
-- Composer 2.x
-
-### Steps
+### Local Development Setup (PHP 8.2 / 8.3 + SQLite or MySQL)
 
 ```bash
-# 1. Clone or navigate to the project directory
-cd cargotrace
+# 1. Clone the repository
+git clone https://github.com/<your-username>/cargo-go.git
+cd cargo-go
 
-# 2. Install dependencies (already included in repository environment)
+# 2. Install PHP dependencies
 composer install
 
-# 3. Environment configuration
+# 3. Configure environment
 cp .env.example .env
 php artisan key:generate
 
-# 4. Run migrations and realistic demo seeders
+# 4. Run migrations & seed international hubs, carriers & shipments
 php artisan migrate:fresh --seed
 
-# 5. Run the automated test suite
-php artisan test
-
-# 6. Launch the local development server
+# 5. Launch the local server
 php artisan serve
 ```
 
-Visit the application at: **`http://localhost:8000`**
+Visit **`http://localhost:8000`** to explore the 3D International Globe or sign in at **`http://localhost:8000/login`**.
+
+### Docker Compose (Apache + MySQL 8)
+
+```bash
+docker compose up -d --build
+```
+The container entrypoint automatically runs migrations and seeds empty databases, serving the application on **`http://localhost:8000`**.
+
+### Cloud Hosting Deployment (Railway / Render / Fly.io via Docker)
+
+Cargo Go ships with a production-ready `Dockerfile` (`php:8.3-apache`), `docker/entrypoint.sh` (auto-configures `$PORT`, SQLite/MySQL migrations, and initial seeding), `Procfile`, proxy header trust, and automatic production HTTPS URL scheme enforcement:
+1. Push this repository to **GitHub** (`.env` and `database/*.sqlite` are safely excluded via `.gitignore`).
+2. Create a new project on **Railway** or **Render** (Docker runtime) connected to your GitHub repo.
+3. Set environment variables (`APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY=base64:...`, `APP_URL=https://your-app-domain`, plus `DB_*` if attaching managed MySQL).
+4. Deploy — the container boots Apache on `$PORT`, runs `php artisan migrate --force`, seeds starter corridors if empty, and serves the live platform immediately.
 
 ---
 
 ## 10. Testing & Verification
 
-The test suite includes **40 automated tests with 118 assertions (100% passing)** covering:
-- **Public Home Page & Privacy Guard:** International hubs/carriers rendering on `/` and sanitized public waybill lookup without exposing customer identity or manifest notes.
-- **Web & API Auth:** Login, invalid credentials, register customer, logout, Sanctum token generation, 401 guard.
+The test suite includes **46 automated tests with 156 assertions (100% passing)** covering:
+- **Public 3D Globe Home Page & Privacy Guard:** 3D globe container, international hubs/carriers rendering on `/`, and sanitized public waybill lookup without exposing customer identity or manifest notes.
+- **Web & API Auth:** Login, invalid credentials, customer registration, logout, Sanctum token generation, and 401 guard.
 - **Multi-Tenant Customer Isolation:** Customer A is blocked (HTTP 403) from inspecting Customer B's shipment in both Web and API.
-- **State Machine Verification:** Full forward lifecycle flow (`CREATED` $\to$ `DELIVERED`), rejection of backwards transitions, rejection of illegal skips, and delivered shipment immutability.
-- **Deterministic Delay & ETA Engine & Group Presets:** On-time verification, Low/Medium/High severity rules, dynamic preset switching, and progress percentage metrics.
-- **External Geocoding Service & REST API:** Geocoding timeout/fallback resilience, JSON structure tests, input validation errors (422), and CRUD operations.
+- **Full Operational Workflows & Exceptions:** Rendering validation across all 16 authenticated pages, `OPEN` $\to$ `INVESTIGATING` $\to$ `RESOLVED` exception transitions (`PATCH`), and automated in-app database notifications on delays, exceptions, and deliveries.
+- **State Machine Verification:** Full forward lifecycle flow (`CREATED` $\to$ `DELIVERED`), rejection of backwards/skip transitions, and post-delivery immutability.
+- **Deterministic Delay & ETA Engine & Profiles:** On-time verification, Low/Medium/High severity rules, dynamic corridor profile switching, and progress calculation.
+- **External Geocoding Service & REST API:** Geocoding timeout/fallback resilience, JSON API responses, validation (422), and CRUD operations.
 
-Run the test suite anytime with:
+Run the full test suite anytime with:
 ```bash
 php artisan test
 ```
@@ -369,41 +382,35 @@ php artisan test
 | Library / Resource | Purpose | License / Source |
 |---|---|---|
 | **Laravel Framework 12** | Core MVC, Service container, Eloquent ORM, Routing | MIT License |
-| **Laravel Sanctum** | Lightweight token authentication for SPAs and mobile/REST APIs | MIT License |
-| **Tailwind CSS (CDN)** | Utility-first Scandinavian 2D design system styling | MIT License |
-| **Leaflet.js (v1.9.4)** | Interactive route and waypoint map rendering | BSD 2-Clause |
+| **Laravel Sanctum** | Bearer token authentication for REST APIs | MIT License |
+| **Tailwind CSS (CDN)** | Utility-first UI styling | MIT License |
+| **Globe.GL / Three-Globe / Three.js** | Interactive 3D WebGL Earth globe, arcs, hubs & textures | MIT License |
+| **Leaflet.js (v1.9.4)** | Interactive route & fleet distribution maps | BSD 2-Clause |
 | **OpenStreetMap** | Map tile provider & cartographic data | © OpenStreetMap contributors (ODbL) |
-| **Chart.js (v4.x)** | Clean SVG/Canvas dashboard visualizations | MIT License |
-| **Open-Meteo API** | Free open-source non-commercial weather data API | Open-Meteo Terms (CC-BY 4.0) |
-| **Inter & JetBrains Mono** | Primary UI and telemetry typography | SIL Open Font License |
+| **Chart.js (v4.x)** | Dashboard status and carrier volume visualizations | MIT License |
+| **Open-Meteo APIs** | Destination weather telemetry & port geocoding REST APIs | CC-BY 4.0 |
+| **Inter & JetBrains Mono** | UI & telemetry monospace typography | SIL Open Font License |
 
 ---
 
 ## 12. Known Limitations & Future Roadmap
 
 ### Current Limitations:
-1. **Weather Forecasts:** Only current atmospheric readings at destination nodes are displayed; real-time maritime mid-ocean weather requires commercial satellite AIS feeds (e.g., MarineTraffic / Spire API).
-2. **File Attachments:** Customs documentation and Bill of Lading PDF uploads are currently tracked via reference numbers rather than S3 storage.
+1. **Weather Telemetry:** Current atmospheric readings are displayed at destination coordinates; mid-ocean vessel meteorological tracking requires commercial maritime AIS feeds.
+2. **Document Storage:** Bill of Lading and customs declarations are referenced via shipment/exception metadata rather than external S3 object storage.
 
 ### Future Roadmap:
-- **Webhook Subscriptions:** Dispatch signed HMAC payloads on status changes for enterprise customer TMS integration.
-- **Automated Geofencing:** Auto-trigger `IN_TRANSIT` waypoint events when GPS coordinates enter a 5-nautical-mile radius of a port node.
-- **Multi-Currency Freight Invoicing:** Automated billing and demurrage computation based on delay severity.
+- **Webhook Subscriptions:** Signed HMAC webhooks on shipment status changes for enterprise TMS integration.
+- **Automated Geofencing:** Trigger `IN_TRANSIT` checkpoint events automatically when telemetry coordinates enter port radius bounds.
+- **Multi-Currency Freight Invoicing:** Automated billing and demurrage calculation aligned with delay severity tiers.
 
 ---
 
-## 13. Code Ownership & Architecture Defense Guide
+## 13. Architecture Reference & Design Summary
 
-*(Prepared for the UAS Web Programming 2 Technical Code Defense & Interview)*
+For deeper architectural explanations (Service Layer breakdown, state machine guarantees, multi-tenant isolation flow, and exception/notification lifecycle), see [`ARCHITECTURE_GUIDE.md`](file:///C:/Users/USER/.gemini/antigravity/scratch/cargotrace/ARCHITECTURE_GUIDE.md).
 
-### 1. Where does the business logic live?
-> **Answer:** All business logic is encapsulated in the **Service Layer** (`app/Services/ShipmentService.php`, `TrackingService.php`, `EtaService.php`, `ExceptionService.php`, `WeatherService.php`). Controllers remain strictly thin, only handling request acceptance and response rendering.
-
-### 2. How is multi-tenant customer isolation enforced?
-> **Answer:** Authorization is checked at the server level via **Laravel Policies** (`ShipmentPolicy.php`). In addition, `ShipmentService::list()` automatically applies the query scope `forCustomer($user->id)` whenever a customer issues a request. Even if a customer attempts to query ID #2 directly, the policy throws a 403 Forbidden exception.
-
-### 3. How do you prevent invalid status jumps?
-> **Answer:** `ShipmentStatus` enum provides a `canTransitionTo()` method backed by `config/logistics.php`. Whenever `TrackingService::addEvent()` or `ShipmentService::transitionStatus()` is invoked, the transition is validated against the whitelist. Any illegal transition throws an `InvalidArgumentException`, aborting the database transaction and returning a clean HTTP 422.
-
-### 4. How does the ETA delay rule work?
-> **Answer:** `EtaService::recalculateDelay()` compares `estimated_arrival` against `expected_arrival`. If estimated is greater, it calculates the delay in hours and classifies the severity (`LOW`, `MEDIUM`, `HIGH`) by comparing against configurable parameters in `config/logistics.php`.
+### Quick Engineering Summary
+1. **Business Logic Encapsulation:** Controllers remain thin HTTP orchestrators; validation lives in Form Requests, authorization in Policies, and domain rules/transactions inside `app/Services/`.
+2. **Multi-Tenant Defense in Depth:** Every customer shipment route validates ownership via `ShipmentPolicy` (403 on unauthorized access) and filters queries via `Shipment::scopeForCustomer()`.
+3. **Immutable Lifecycle & Auditability:** Status jumps/reversals raise `InvalidArgumentException` (HTTP 422), old milestones are append-only, `DELIVERED` locks records permanently, and state changes write JSON diffs to `audit_logs`.
