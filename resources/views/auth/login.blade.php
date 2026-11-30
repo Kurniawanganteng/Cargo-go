@@ -53,7 +53,7 @@
 
             {{-- Brand Header --}}
             <div class="flex items-center justify-between anim-enter">
-                <a href="{{ route('login') }}" class="flex items-center gap-2.5 group">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
                     <div class="h-9 w-9 rounded-lg bg-[#0F172A] flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-105">
                         <span class="text-white text-xs font-bold tracking-widest" style="letter-spacing:.12em">CG</span>
                     </div>
@@ -61,6 +61,9 @@
                         <span class="block text-[15px] font-bold text-[#0F172A] tracking-tight leading-none">Cargo Go</span>
                         <span class="block text-[10px] text-slate-400 font-medium tracking-wider uppercase leading-none mt-1">Global Logistics</span>
                     </div>
+                </a>
+                <a href="{{ route('home') }}" class="text-xs font-semibold text-slate-500 hover:text-[#0F172A] transition inline-flex items-center gap-1">
+                    &larr; Home
                 </a>
             </div>
 

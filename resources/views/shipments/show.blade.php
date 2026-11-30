@@ -450,36 +450,34 @@ document.addEventListener('DOMContentLoaded', function() {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
+    function unwrapLng(lng, refLng) {
+        let val = parseFloat(lng);
+        while (val - refLng > 180) val -= 360;
+        while (val - refLng < -180) val += 360;
+        return val;
+    }
+
     const allPoints = [];
+    const routePoints = [];
+    let prevLng = parseFloat(origin.lng || 0);
 
     // Origin marker (green)
     if (origin.lat && origin.lng) {
+        const origLat = parseFloat(origin.lat);
+        const origLng = parseFloat(origin.lng);
         const originIcon = L.divIcon({
             className: 'custom-marker',
             html: '<div style="background:#10b981;width:14px;height:14px;border-radius:50%;border:3px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div>',
             iconSize: [14,14],
             iconAnchor: [7,7]
         });
-        L.marker([origin.lat, origin.lng], {icon: originIcon}).addTo(map).bindPopup('<strong>Origin:</strong> ' + origin.name);
-        allPoints.push([origin.lat, origin.lng]);
-    }
-
-    // Destination marker (red)
-    if (destination.lat && destination.lng) {
-        const destIcon = L.divIcon({
-            className: 'custom-marker',
-            html: '<div style="background:#ef4444;width:14px;height:14px;border-radius:50%;border:3px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div>',
-            iconSize: [14,14],
-            iconAnchor: [7,7]
-        });
-        L.marker([destination.lat, destination.lng], {icon: destIcon}).addTo(map).bindPopup('<strong>Destination:</strong> ' + destination.name);
-        allPoints.push([destination.lat, destination.lng]);
+        L.marker([origLat, origLng], {icon: originIcon}).addTo(map).bindPopup('<strong>Origin:</strong> ' + origin.name);
+        allPoints.push([origLat, origLng]);
+        routePoints.push([origLat, origLng]);
+        prevLng = origLng;
     }
 
     // Tracking event markers (blue)
-    const routePoints = [];
-    if (origin.lat && origin.lng) routePoints.push([origin.lat, origin.lng]);
-
     const eventIcon = L.divIcon({
         className: 'custom-marker',
         html: '<div style="background:#3b82f6;width:10px;height:10px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>',
@@ -488,13 +486,29 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     events.forEach(function(event) {
-        routePoints.push([event.lat, event.lng]);
-        allPoints.push([event.lat, event.lng]);
-        L.marker([event.lat, event.lng], {icon: eventIcon}).addTo(map)
+        const evLat = parseFloat(event.lat);
+        const evLng = unwrapLng(event.lng, prevLng);
+        routePoints.push([evLat, evLng]);
+        allPoints.push([evLat, evLng]);
+        prevLng = evLng;
+        L.marker([evLat, evLng], {icon: eventIcon}).addTo(map)
             .bindPopup('<div style="font-family:Inter,sans-serif"><strong>' + event.status + '</strong><br>' + event.name + '<br><small>' + (event.description || '') + '</small><br><small style="font-family:JetBrains Mono,monospace">' + event.date + '</small></div>');
     });
 
-    if (destination.lat && destination.lng) routePoints.push([destination.lat, destination.lng]);
+    // Destination marker (red) placed at unwrapped coordinate
+    if (destination.lat && destination.lng) {
+        const destLat = parseFloat(destination.lat);
+        const destLng = unwrapLng(destination.lng, prevLng);
+        const destIcon = L.divIcon({
+            className: 'custom-marker',
+            html: '<div style="background:#ef4444;width:14px;height:14px;border-radius:50%;border:3px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div>',
+            iconSize: [14,14],
+            iconAnchor: [7,7]
+        });
+        L.marker([destLat, destLng], {icon: destIcon}).addTo(map).bindPopup('<strong>Destination:</strong> ' + destination.name);
+        allPoints.push([destLat, destLng]);
+        routePoints.push([destLat, destLng]);
+    }
 
     // Polyline
     if (routePoints.length > 1) {

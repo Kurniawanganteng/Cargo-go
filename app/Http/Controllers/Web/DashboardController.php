@@ -58,10 +58,21 @@ class DashboardController extends Controller
                             'lng' => (float) $s->origin->longitude,
                         ];
                     } else {
-                        // In Transit position (interpolated halfway)
+                        // In Transit position (interpolated halfway, handling Pacific antimeridian)
+                        $origLng = (float) $s->origin->longitude;
+                        $destLng = (float) $s->destination->longitude;
+                        if (abs($destLng - $origLng) > 180) {
+                            $destLng += ($destLng > $origLng) ? -360 : 360;
+                        }
+                        $midLng = ($origLng + $destLng) / 2;
+                        if ($midLng > 180) {
+                            $midLng -= 360;
+                        } elseif ($midLng < -180) {
+                            $midLng += 360;
+                        }
                         $currentCoord = [
                             'lat' => ((float) $s->origin->latitude + (float) $s->destination->latitude) / 2,
-                            'lng' => ((float) $s->origin->longitude + (float) $s->destination->longitude) / 2,
+                            'lng' => $midLng,
                         ];
                     }
                 }

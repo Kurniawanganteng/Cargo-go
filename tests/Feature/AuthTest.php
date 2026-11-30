@@ -21,9 +21,18 @@ class AuthTest extends TestCase
         $response->assertSee('Sign in');
     }
 
-    public function test_guest_redirected_to_login_from_root(): void
+    public function test_guest_can_view_international_home_page_at_root(): void
     {
         $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Cargo Go');
+        $response->assertSee('Global Cargo Visibility Across International Corridors.');
+    }
+
+    public function test_guest_redirected_to_login_from_dashboard(): void
+    {
+        $response = $this->get('/dashboard');
 
         $response->assertRedirect('/login');
     }

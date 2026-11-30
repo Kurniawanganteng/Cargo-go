@@ -54,15 +54,15 @@
                 <div class="flex min-h-0 flex-1 flex-col border-r border-slate-200 bg-white">
                     {{-- Logo --}}
                     <div class="flex h-16 items-center px-5 border-b border-slate-200">
-                        <div class="flex items-center gap-2.5">
-                            <div class="h-8 w-8 rounded-lg bg-[#0F172A] flex items-center justify-center flex-shrink-0">
+                        <a href="{{ route('home') }}" class="flex items-center gap-2.5 group" title="Cargo Go Home">
+                            <div class="h-8 w-8 rounded-lg bg-[#0F172A] flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105">
                                 <span class="text-white text-xs font-bold tracking-widest" style="font-family:'Inter',sans-serif;letter-spacing:.12em">CG</span>
                             </div>
                             <div class="leading-tight">
                                 <span class="block text-[15px] font-semibold text-[#0F172A] tracking-tight leading-none">Cargo Go</span>
                                 <span class="block text-[10px] text-slate-400 font-medium tracking-wide uppercase leading-none mt-0.5">Logistics</span>
                             </div>
-                        </div>
+                        </a>
                     </div>
 
                     {{-- Navigation --}}

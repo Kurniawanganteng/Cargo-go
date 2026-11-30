@@ -310,6 +310,11 @@
                     <x-carrier-icon type="AIR" class="h-3.5 w-3.5 text-slate-500" />
                     Air Cargo
                 </button>
+                <button type="button" onclick="filterMapRoutes('LAND')" id="filter-btn-LAND"
+                        class="map-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                    <x-carrier-icon type="LAND" class="h-3.5 w-3.5 text-slate-500" />
+                    Overland
+                </button>
                 <button type="button" onclick="filterMapRoutes('DELAYED')" id="filter-btn-DELAYED"
                         class="map-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 transition">
                     <svg class="h-3.5 w-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
@@ -577,6 +582,13 @@ function initDistributionMap() {
     }, 250);
 }
 
+function unwrapLng(lng, refLng) {
+    let val = parseFloat(lng);
+    while (val - refLng > 180) val -= 360;
+    while (val - refLng < -180) val += 360;
+    return val;
+}
+
 function renderShipmentsOnMap(shipments) {
     if (!mapLayersGroup) return;
     mapLayersGroup.clearLayers();
@@ -588,10 +600,25 @@ function renderShipmentsOnMap(shipments) {
 
         const origLat = parseFloat(s.origin.lat);
         const origLng = parseFloat(s.origin.lng);
-        const destLat = parseFloat(s.destination.lat);
-        const destLng = parseFloat(s.destination.lng);
 
+        // Build unwrapped route coordinates so Transpacific corridors cross the Date Line cleanly
+        const routePoints = [[origLat, origLng]];
         bounds.push([origLat, origLng]);
+
+        let prevLng = origLng;
+        if (s.waypoints && s.waypoints.length > 0) {
+            s.waypoints.forEach(wp => {
+                const wpLat = parseFloat(wp.lat);
+                const wpLng = unwrapLng(wp.lng, prevLng);
+                routePoints.push([wpLat, wpLng]);
+                bounds.push([wpLat, wpLng]);
+                prevLng = wpLng;
+            });
+        }
+
+        const destLat = parseFloat(s.destination.lat);
+        const destLng = unwrapLng(s.destination.lng, prevLng);
+        routePoints.push([destLat, destLng]);
         bounds.push([destLat, destLng]);
 
         // Origin Marker (Green)
@@ -611,7 +638,7 @@ function renderShipmentsOnMap(shipments) {
             </div>
         `);
 
-        // Destination Marker (Red)
+        // Destination Marker (Red) placed at unwrapped coordinate
         const destMarker = L.circleMarker([destLat, destLng], {
             radius: 6,
             fillColor: '#EF4444',
@@ -628,16 +655,6 @@ function renderShipmentsOnMap(shipments) {
             </div>
         `);
 
-        // Build route coordinates
-        const routePoints = [[origLat, origLng]];
-        if (s.waypoints && s.waypoints.length > 0) {
-            s.waypoints.forEach(wp => {
-                routePoints.push([parseFloat(wp.lat), parseFloat(wp.lng)]);
-                bounds.push([parseFloat(wp.lat), parseFloat(wp.lng)]);
-            });
-        }
-        routePoints.push([destLat, destLng]);
-
         // Route Polyline
         const lineColor = s.is_delayed ? '#F59E0B' : (s.status === 'DELIVERED' ? '#10B981' : '#0F172A');
         const lineDash = s.status === 'DELIVERED' ? null : '6, 6';
@@ -652,7 +669,7 @@ function renderShipmentsOnMap(shipments) {
         // Vessel / Cargo Current Telemetry Marker
         if (s.current && s.current.lat && s.current.lng) {
             const curLat = parseFloat(s.current.lat);
-            const curLng = parseFloat(s.current.lng);
+            const curLng = unwrapLng(s.current.lng, origLng);
             bounds.push([curLat, curLng]);
 
             // Clean vector icon for Sea vs Air vs Land
@@ -736,6 +753,8 @@ function filterMapRoutes(type) {
         filtered = allMapShipments.filter(s => s.carrier_type === 'SEA');
     } else if (type === 'AIR') {
         filtered = allMapShipments.filter(s => s.carrier_type === 'AIR');
+    } else if (type === 'LAND') {
+        filtered = allMapShipments.filter(s => s.carrier_type === 'LAND');
     } else if (type === 'DELAYED') {
         filtered = allMapShipments.filter(s => s.is_delayed === true);
     }
