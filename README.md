@@ -5,7 +5,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Sanctum](https://img.shields.io/badge/Auth-Laravel_Sanctum-blue?style=flat)](https://laravel.com/docs/sanctum)
 [![Leaflet](https://img.shields.io/badge/Maps-Leaflet.js_%2B_OSM-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests](https://img.shields.io/badge/Tests-37%20Passed%20(100%25)-emerald?style=flat)](#testing--verification)
+[![Tests](https://img.shields.io/badge/Tests-40%20Passed%20(100%25)-emerald?style=flat)](#testing--verification)
 
 > **Enterprise Global Logistics Tracking & Operations Management System** built with **Laravel 12**, **Service Layer Pattern**, **Role-Based Access Control (Policies/Gates)**, **Deterministic Delay & ETA Engine**, **Append-Only Tracking History**, **Leaflet.js + OpenStreetMap**, and a **RESTful API powered by Laravel Sanctum**.
 
@@ -349,12 +349,13 @@ Visit the application at: **`http://localhost:8000`**
 
 ## 10. Testing & Verification
 
-The test suite includes **32 automated tests with 89 assertions (100% passing)** covering:
+The test suite includes **40 automated tests with 118 assertions (100% passing)** covering:
+- **Public Home Page & Privacy Guard:** International hubs/carriers rendering on `/` and sanitized public waybill lookup without exposing customer identity or manifest notes.
 - **Web & API Auth:** Login, invalid credentials, register customer, logout, Sanctum token generation, 401 guard.
 - **Multi-Tenant Customer Isolation:** Customer A is blocked (HTTP 403) from inspecting Customer B's shipment in both Web and API.
 - **State Machine Verification:** Full forward lifecycle flow (`CREATED` $\to$ `DELIVERED`), rejection of backwards transitions, rejection of illegal skips, and delivered shipment immutability.
-- **Deterministic Delay & ETA Engine:** On-time verification, Low severity (4h), Medium severity (18h), High severity (48h), and progress percentage metrics.
-- **REST API Functionality:** JSON structure tests, input validation errors (422), and CRUD operations.
+- **Deterministic Delay & ETA Engine & Group Presets:** On-time verification, Low/Medium/High severity rules, dynamic preset switching, and progress percentage metrics.
+- **External Geocoding Service & REST API:** Geocoding timeout/fallback resilience, JSON structure tests, input validation errors (422), and CRUD operations.
 
 Run the test suite anytime with:
 ```bash
