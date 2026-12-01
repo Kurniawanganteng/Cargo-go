@@ -208,6 +208,13 @@
                                 </label>
                                 <label class="flex items-center justify-between text-xs text-slate-200 cursor-pointer select-none">
                                     <span class="flex items-center gap-2">
+                                        <span class="h-2 w-2 rounded-full bg-white/80"></span>
+                                        Country Names &amp; Borders
+                                    </span>
+                                    <input type="checkbox" id="toggle-countries" checked onchange="applyGlobeLayers()" class="rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-0">
+                                </label>
+                                <label class="flex items-center justify-between text-xs text-slate-200 cursor-pointer select-none">
+                                    <span class="flex items-center gap-2">
                                         <span class="h-2 w-2 rounded-full bg-slate-400"></span>
                                         Auto-Rotate Globe
                                     </span>
@@ -658,7 +665,8 @@
         </div>
     </footer>
 
-    {{-- 3D Interactive Globe Engine (Globe.GL / Three.js) --}}
+    {{-- 3D Interactive Globe Engine (Globe.GL / Three.js + World Atlas Borders) --}}
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
     <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
     <script>
         const hubs = @json($networkHubs);
@@ -666,7 +674,47 @@
         const liveLanes = @json($networkLanes ?? []);
         const trackedShipment = @json($trackedShipment);
 
+        // Curated global countries, regions, and oceans for direct 3D labels
+        const WORLD_REGIONS = [
+            // Asia-Pacific & Middle East
+            { name: 'INDONESIA', lat: -1.8, lng: 117.5, kind: 'country' },
+            { name: 'MALAYSIA', lat: 3.9, lng: 102.2, kind: 'country' },
+            { name: 'THAILAND', lat: 15.8, lng: 101.0, kind: 'country' },
+            { name: 'VIETNAM', lat: 16.5, lng: 107.6, kind: 'country' },
+            { name: 'PHILIPPINES', lat: 12.8, lng: 122.2, kind: 'country' },
+            { name: 'CHINA', lat: 35.8, lng: 104.2, kind: 'country' },
+            { name: 'JAPAN', lat: 36.2, lng: 138.2, kind: 'country' },
+            { name: 'SOUTH KOREA', lat: 36.5, lng: 127.8, kind: 'country' },
+            { name: 'INDIA', lat: 21.5, lng: 78.9, kind: 'country' },
+            { name: 'AUSTRALIA', lat: -25.3, lng: 133.8, kind: 'country' },
+            { name: 'NEW ZEALAND', lat: -41.5, lng: 172.8, kind: 'country' },
+            { name: 'SAUDI ARABIA', lat: 24.0, lng: 45.0, kind: 'country' },
+            { name: 'UAE', lat: 23.6, lng: 54.0, kind: 'country' },
+            { name: 'TURKEY', lat: 39.0, lng: 35.2, kind: 'country' },
+            // Europe & Africa
+            { name: 'GERMANY', lat: 49.0, lng: 11.8, kind: 'country' },
+            { name: 'FRANCE', lat: 46.6, lng: 2.2, kind: 'country' },
+            { name: 'UNITED KINGDOM', lat: 54.0, lng: -2.2, kind: 'country' },
+            { name: 'SPAIN', lat: 40.4, lng: -3.7, kind: 'country' },
+            { name: 'ITALY', lat: 42.5, lng: 12.5, kind: 'country' },
+            { name: 'POLAND', lat: 52.0, lng: 19.1, kind: 'country' },
+            { name: 'EGYPT', lat: 26.8, lng: 30.8, kind: 'country' },
+            { name: 'SOUTH AFRICA', lat: -29.0, lng: 24.5, kind: 'country' },
+            { name: 'NIGERIA', lat: 9.1, lng: 8.7, kind: 'country' },
+            // Americas
+            { name: 'UNITED STATES', lat: 39.5, lng: -98.3, kind: 'country' },
+            { name: 'CANADA', lat: 56.1, lng: -106.3, kind: 'country' },
+            { name: 'MEXICO', lat: 23.6, lng: -102.5, kind: 'country' },
+            { name: 'BRAZIL', lat: -14.2, lng: -51.9, kind: 'country' },
+            { name: 'ARGENTINA', lat: -36.5, lng: -64.5, kind: 'country' },
+            // Oceans
+            { name: 'PACIFIC OCEAN', lat: 14.0, lng: -165.0, kind: 'ocean' },
+            { name: 'INDIAN OCEAN', lat: -16.0, lng: 76.0, kind: 'ocean' },
+            { name: 'ATLANTIC OCEAN', lat: 22.0, lng: -42.0, kind: 'ocean' },
+        ];
+
         let worldGlobe = null;
+        let worldCountryPolygons = [];
         let currentCorridorId = 'all';
         let currentStyle = 'day';
 
@@ -723,6 +771,21 @@
                     .atmosphereColor(TEXTURES.day.atmosphere)
                     .atmosphereAltitude(0.16)
                     .showGraticules(true)
+                    // Country Polygons & Borders (loaded asynchronously from world-atlas)
+                    .polygonAltitude(0.003)
+                    .polygonCapColor(() => 'rgba(15, 23, 42, 0.03)')
+                    .polygonSideColor(() => 'rgba(0, 0, 0, 0)')
+                    .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.28)')
+                    .polygonLabel(({ properties }) => properties?.name ? `
+                        <div style="background:rgba(10,17,32,0.88);border:1px solid rgba(148,163,184,0.28);border-radius:8px;padding:6px 10px;color:#fff;font-family:Inter,sans-serif;font-size:12px;font-weight:600;">
+                            ${properties.name}
+                        </div>
+                    ` : '')
+                    .onPolygonClick(poly => {
+                        if (poly?.properties?.name) {
+                            updateInspector('COUNTRY REGION', poly.properties.name, 'International trade territory • Click any port beacon for terminal coordinates.');
+                        }
+                    })
                     // 3D Hub Points
                     .pointLat(d => Number(d.lat))
                     .pointLng(d => Number(d.lng))
@@ -750,17 +813,27 @@
                     .ringMaxRadius(3.2)
                     .ringPropagationSpeed(1.8)
                     .ringRepeatPeriod(1500)
-                    // Crisp Hub Code Labels
+                    // Crisp Country, Ocean & Hub City Labels
                     .labelLat(d => Number(d.lat))
                     .labelLng(d => Number(d.lng))
-                    .labelText(d => d.code)
-                    .labelSize(1.05)
-                    .labelDotRadius(0.25)
-                    .labelColor(d => d.type === 'AIRPORT' ? 'rgba(125, 211, 252, 0.92)' : 'rgba(167, 243, 208, 0.92)')
+                    .labelText(d => d.labelText)
+                    .labelSize(d => d.kind === 'country' ? 1.08 : (d.kind === 'ocean' ? 0.92 : 0.85))
+                    .labelDotRadius(d => d.kind === 'hub' ? 0.24 : 0)
+                    .labelColor(d => {
+                        if (d.kind === 'country') return 'rgba(248, 250, 252, 0.82)';
+                        if (d.kind === 'ocean') return 'rgba(125, 211, 252, 0.45)';
+                        return d.type === 'AIRPORT' ? 'rgba(125, 211, 252, 0.98)' : 'rgba(110, 231, 183, 0.98)';
+                    })
                     .labelResolution(3)
-                    .labelAltitude(0.015)
-                    .onLabelClick(hub => {
-                        focusHubObject(hub);
+                    .labelAltitude(d => d.kind === 'hub' ? 0.018 : 0.007)
+                    .onLabelClick(item => {
+                        if (item.kind === 'hub') {
+                            focusHubObject(item);
+                        } else if (item.kind === 'country') {
+                            pauseAutoRotateUI();
+                            worldGlobe.pointOfView({ lat: Number(item.lat), lng: Number(item.lng), altitude: 1.5 }, 950);
+                            updateInspector('COUNTRY / TERRITORY', item.name, 'Select any port or air hub beacon within this region to inspect terminal telemetry.');
+                        }
                     })
                     // Great-Circle Freight Arcs
                     .arcStartLat(d => Number(d.startLat))
@@ -804,6 +877,7 @@
                 });
 
                 applyGlobeLayers();
+                loadWorldCountryBorders();
 
                 // Initial camera focus: tracked waybill if queried, otherwise Asia-Europe-Pacific international angle
                 if (trackedShipment && trackedShipment.origin && trackedShipment.destination) {
@@ -829,6 +903,20 @@
             }
         }
 
+        function loadWorldCountryBorders() {
+            if (typeof topojson === 'undefined') return;
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+                .then(res => res.ok ? res.json() : null)
+                .then(topo => {
+                    if (!topo || !topo.objects || !topo.objects.countries) return;
+                    worldCountryPolygons = topojson.feature(topo, topo.objects.countries).features || [];
+                    applyGlobeLayers();
+                })
+                .catch(() => {
+                    // Fail-safe: globe continues smoothly with region labels even if borders fetch is offline
+                });
+        }
+
         function modeArcColors(mode, isDelayed = false, isTracked = false) {
             if (isTracked) return ['#FBBF24', '#10B981'];
             if (isDelayed) return ['#F59E0B', '#FB7185'];
@@ -843,6 +931,7 @@
             const showPorts = document.getElementById('toggle-ports')?.checked ?? true;
             const showAirports = document.getElementById('toggle-airports')?.checked ?? true;
             const showLanes = document.getElementById('toggle-lanes')?.checked ?? true;
+            const showCountries = document.getElementById('toggle-countries')?.checked ?? true;
 
             const visibleHubs = hubs.filter(h => {
                 if (h.type === 'AIRPORT') return showAirports;
@@ -850,7 +939,29 @@
             });
 
             worldGlobe.pointsData(visibleHubs);
-            worldGlobe.labelsData(visibleHubs);
+            worldGlobe.polygonsData(showCountries ? worldCountryPolygons : []);
+
+            // Combine Country/Region/Ocean labels with non-overlapping Hub City+Code labels
+            const portCitySet = new Set(
+                visibleHubs.filter(h => h.type !== 'AIRPORT').map(h => (h.city || '').toLowerCase())
+            );
+            const hubLabels = visibleHubs.map(h => {
+                const isAirDuplicateCity = h.type === 'AIRPORT' && portCitySet.has((h.city || '').toLowerCase());
+                return {
+                    ...h,
+                    kind: 'hub',
+                    // Offset duplicate-city airport code slightly south-west so Jakarta/Singapore codes stay readable
+                    lat: isAirDuplicateCity ? Number(h.lat) - 1.25 : Number(h.lat),
+                    lng: isAirDuplicateCity ? Number(h.lng) - 1.15 : Number(h.lng),
+                    labelText: isAirDuplicateCity ? `${h.code} Air` : `${h.city} · ${h.code}`,
+                };
+            });
+
+            const regionLabels = showCountries
+                ? WORLD_REGIONS.map(r => ({ ...r, labelText: r.name }))
+                : [];
+
+            worldGlobe.labelsData([...regionLabels, ...hubLabels]);
 
             // Pulse rings: major hubs + tracked waybill origin/dest
             const ringNodes = visibleHubs.slice(0, 6).map(h => ({ ...h, tracked: false }));
