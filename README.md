@@ -12,6 +12,8 @@
 
 Designed around a clean modern operations architecture: an interactive 3D global freight command globe at `/`, paired with a high-contrast Scandinavian/Swiss workspace palette (`#F8FAFC` off-white, `#E2E8F0` hairlines, `#0F172A` slate/navy brand surfaces, Inter UI typography, and JetBrains Mono telemetry).
 
+Link URL Hosting: https://web-production-a07f0b53.up.railway.app/
+
 ---
 
 ## Table of Contents
