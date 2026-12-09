@@ -57,9 +57,9 @@ Route::middleware('auth')->group(function () {
 
     // Administration (Admin Only)
     Route::middleware('role:admin')->group(function () {
-        Route::resource('carriers', CarrierController::class)->only(['index', 'create', 'store']);
-        Route::resource('locations', LocationController::class)->only(['index', 'create', 'store']);
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::resource('carriers', CarrierController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::resource('locations', LocationController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');

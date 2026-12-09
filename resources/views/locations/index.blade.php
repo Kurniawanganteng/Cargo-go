@@ -35,6 +35,7 @@
                         <th class="py-3.5 px-4">Coordinates</th>
                         <th class="py-3.5 px-4">Hub Type</th>
                         <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4 sm:px-6 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
@@ -71,10 +72,24 @@
                             </span>
                             @endif
                         </td>
+                        <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{{ route('locations.edit', $loc) }}" class="px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ route('locations.destroy', $loc) }}" class="inline" onsubmit="return confirm('Delete location {{ addslashes($loc->name) }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1 rounded-md border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-12 text-center text-sm text-slate-500">
+                        <td colspan="8" class="py-12 text-center text-sm text-slate-500">
                             No logistics nodes registered yet.
                         </td>
                     </tr>

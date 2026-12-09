@@ -10,10 +10,16 @@
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">User Management</h1>
             <p class="text-sm text-slate-500 mt-1">Platform accounts, role access levels, and client ownership.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
                 {{ method_exists($users, 'total') ? $users->total() : count($users) }} Registered Users
             </span>
+            <a href="{{ route('users.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add User
+            </a>
         </div>
     </div>
 
@@ -27,7 +33,8 @@
                         <th class="py-3.5 px-4">Email</th>
                         <th class="py-3.5 px-4">Role</th>
                         <th class="py-3.5 px-4">Shipments</th>
-                        <th class="py-3.5 px-4 sm:px-6">Registered At</th>
+                        <th class="py-3.5 px-4">Registered At</th>
+                        <th class="py-3.5 px-4 sm:px-6 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
@@ -68,13 +75,29 @@
                         <td class="py-4 px-4 font-mono text-xs text-slate-700">
                             {{ $user->shipments_count ?? ($user->shipments ? $user->shipments->count() : '0') }}
                         </td>
-                        <td class="py-4 px-4 sm:px-6 font-mono text-xs text-slate-500 whitespace-nowrap">
+                        <td class="py-4 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
                             {{ $user->created_at ? $user->created_at->format('M d, Y · H:i') : '—' }}
+                        </td>
+                        <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{{ route('users.edit', $user) }}" class="px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                                    Edit
+                                </a>
+                                @if($user->id !== auth()->id())
+                                <form method="POST" action="{{ route('users.destroy', $user) }}" class="inline" onsubmit="return confirm('Delete user {{ addslashes($user->name) }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1 rounded-md border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="py-12 text-center text-sm text-slate-500">
+                        <td colspan="6" class="py-12 text-center text-sm text-slate-500">
                             No users found.
                         </td>
                     </tr>
