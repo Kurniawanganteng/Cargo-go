@@ -122,64 +122,70 @@
 </div>
 
 {{-- Payload Inspector Modal --}}
-<div id="audit-payload-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="audit-modal-title" role="dialog" aria-modal="true">
-    <div class="flex min-h-full items-center justify-center p-4">
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeAuditPayloadModal()"></div>
-        <div class="relative w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-10">
-            {{-- Modal Header --}}
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-4">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h3 id="audit-modal-title" class="text-base font-bold text-slate-900">Audit Payload Inspector</h3>
-                        <span id="audit-modal-action" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-800"></span>
-                    </div>
-                    <p id="audit-modal-meta" class="text-xs font-mono text-slate-500 mt-1"></p>
+<div id="audit-payload-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" aria-labelledby="audit-modal-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeAuditPayloadModal()"></div>
+    <div class="relative w-full max-w-4xl max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-10">
+        {{-- Modal Header --}}
+        <div class="shrink-0 px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-start sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="audit-modal-title" class="text-base font-bold text-slate-900">Audit Payload Inspector</h3>
+                    <span id="audit-modal-action" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-800"></span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="copyAuditPayloadJson()" id="audit-copy-btn"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                        Copy JSON
-                    </button>
-                    <button type="button" onclick="closeAuditPayloadModal()"
-                            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer" aria-label="Close modal">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+                <p id="audit-modal-meta" class="text-xs font-mono text-slate-500 mt-1 break-words"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="copyAuditPayloadJson()" id="audit-copy-btn"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer whitespace-nowrap shrink-0">
+                    Copy JSON
+                </button>
+                <button type="button" onclick="closeAuditPayloadModal()"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer shrink-0" aria-label="Close modal">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        {{-- Modal Body (single clean scroll area) --}}
+        <div class="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5">
+            {{-- Field Diff Table --}}
+            <div id="audit-diff-section" class="space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Field Changes Summary</h4>
+                <div class="rounded-xl border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                                <th class="py-2.5 px-3">Field</th>
+                                <th class="py-2.5 px-3">Before</th>
+                                <th class="py-2.5 px-3">After</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-diff-tbody" class="divide-y divide-slate-100 font-mono"></tbody>
+                    </table>
                 </div>
             </div>
 
-            {{-- Modal Body --}}
-            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-                {{-- Field Diff Table --}}
-                <div id="audit-diff-section" class="space-y-2">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Field Changes Summary</h4>
-                    <div class="rounded-xl border border-slate-200 overflow-hidden">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                                    <th class="py-2 px-3">Field</th>
-                                    <th class="py-2 px-3">Before</th>
-                                    <th class="py-2 px-3">After</th>
-                                </tr>
-                            </thead>
-                            <tbody id="audit-diff-tbody" class="divide-y divide-slate-100 font-mono"></tbody>
-                        </table>
-                    </div>
+            {{-- Raw JSON Before / After --}}
+            <div id="audit-json-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="audit-old-wrap" class="space-y-1.5 min-w-0">
+                    <span class="text-xs font-bold text-rose-600 uppercase tracking-wider block">Before (Old Values)</span>
+                    <pre id="audit-old-json" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap break-words"></pre>
                 </div>
-
-                {{-- Raw JSON Before / After --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div id="audit-old-wrap" class="space-y-1.5">
-                        <span class="text-xs font-bold text-rose-600 uppercase tracking-wider block">Before (Old Values)</span>
-                        <pre id="audit-old-json" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-auto max-h-64 whitespace-pre-wrap break-words"></pre>
-                    </div>
-                    <div id="audit-new-wrap" class="space-y-1.5">
-                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider block">After (New Values)</span>
-                        <pre id="audit-new-json" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-auto max-h-64 whitespace-pre-wrap break-words"></pre>
-                    </div>
+                <div id="audit-new-wrap" class="space-y-1.5 min-w-0">
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider block">After (New Values)</span>
+                    <pre id="audit-new-json" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap break-words"></pre>
                 </div>
             </div>
+        </div>
+
+        {{-- Modal Footer --}}
+        <div class="shrink-0 px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+            <button type="button" onclick="closeAuditPayloadModal()"
+                    class="px-4 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer">
+                Close
+            </button>
         </div>
     </div>
 </div>
@@ -245,14 +251,22 @@ function openAuditPayloadModal(logId) {
 
     const oldWrap = document.getElementById('audit-old-wrap');
     const newWrap = document.getElementById('audit-new-wrap');
-    if (Object.keys(oldObj).length > 0) {
+    const jsonGrid = document.getElementById('audit-json-grid');
+    const hasOld = Object.keys(oldObj).length > 0;
+    const hasNew = Object.keys(newObj).length > 0;
+
+    if (jsonGrid) {
+        jsonGrid.classList.toggle('md:grid-cols-2', hasOld && hasNew);
+    }
+
+    if (hasOld) {
         oldWrap.classList.remove('hidden');
         document.getElementById('audit-old-json').textContent = JSON.stringify(oldObj, null, 2);
     } else {
         oldWrap.classList.add('hidden');
     }
 
-    if (Object.keys(newObj).length > 0) {
+    if (hasNew) {
         newWrap.classList.remove('hidden');
         document.getElementById('audit-new-json').textContent = JSON.stringify(newObj, null, 2);
     } else {
@@ -263,10 +277,12 @@ function openAuditPayloadModal(logId) {
     if (copyBtn) copyBtn.textContent = 'Copy JSON';
 
     document.getElementById('audit-payload-modal').classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
 }
 
 function closeAuditPayloadModal() {
     document.getElementById('audit-payload-modal').classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
 }
 
 function copyAuditPayloadJson() {
