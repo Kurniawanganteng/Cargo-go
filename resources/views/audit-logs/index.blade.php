@@ -64,29 +64,39 @@
                             {{ $log->ip_address ?? '—' }}
                         </td>
                         <td class="py-4 px-4 sm:px-6">
-                            @if(!empty($log->new_values) || !empty($log->old_values))
-                            <details class="group">
-                                <summary class="cursor-pointer text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 select-none">
-                                    <span>Inspect Payload</span>
-                                    <svg class="h-3.5 w-3.5 transition group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            @php
+                                $oldPayload = is_string($log->old_values) ? json_decode($log->old_values, true) : $log->old_values;
+                                $newPayload = is_string($log->new_values) ? json_decode($log->new_values, true) : $log->new_values;
+                                $hasPayload = !empty($oldPayload) || !empty($newPayload);
+                                $payloadMeta = [
+                                    'id' => $log->id,
+                                    'action' => $log->action,
+                                    'entity' => class_basename($log->auditable_type) . ' #' . $log->auditable_id,
+                                    'user' => $log->user->name ?? 'System',
+                                    'email' => $log->user->email ?? null,
+                                    'ip' => $log->ip_address ?? '—',
+                                    'timestamp' => $log->created_at ? $log->created_at->format('Y-m-d H:i:s') : '—',
+                                    'old_values' => $oldPayload,
+                                    'new_values' => $newPayload,
+                                ];
+                                $fieldCount = count(array_unique(array_merge(
+                                    is_array($oldPayload) ? array_keys($oldPayload) : [],
+                                    is_array($newPayload) ? array_keys($newPayload) : []
+                                )));
+                            @endphp
+                            @if($hasPayload)
+                            <div class="flex items-center gap-2">
+                                <button type="button"
+                                        onclick="openAuditPayloadModal({{ $log->id }})"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition shadow-xs cursor-pointer">
+                                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
                                     </svg>
-                                </summary>
-                                <div class="mt-2 p-3 rounded-lg bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto max-w-md max-h-48 space-y-2">
-                                    @if(!empty($log->old_values))
-                                    <div>
-                                        <span class="text-rose-400 font-bold block mb-1">Before:</span>
-                                        <pre class="whitespace-pre-wrap">{{ json_encode($log->old_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
-                                    </div>
-                                    @endif
-                                    @if(!empty($log->new_values))
-                                    <div>
-                                        <span class="text-emerald-400 font-bold block mb-1">After:</span>
-                                        <pre class="whitespace-pre-wrap">{{ json_encode($log->new_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
-                                    </div>
-                                    @endif
-                                </div>
-                            </details>
+                                    <span>Inspect Payload</span>
+                                </button>
+                                <span class="text-[11px] font-mono text-slate-400">{{ $fieldCount }} {{ $fieldCount === 1 ? 'field' : 'fields' }}</span>
+                            </div>
+                            <script type="application/json" id="audit-payload-{{ $log->id }}">@json($payloadMeta)</script>
                             @else
                             <span class="text-xs text-slate-400 italic">No delta</span>
                             @endif
@@ -110,4 +120,172 @@
         @endif
     </div>
 </div>
+
+{{-- Payload Inspector Modal --}}
+<div id="audit-payload-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="audit-modal-title" role="dialog" aria-modal="true">
+    <div class="flex min-h-full items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeAuditPayloadModal()"></div>
+        <div class="relative w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-10">
+            {{-- Modal Header --}}
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="audit-modal-title" class="text-base font-bold text-slate-900">Audit Payload Inspector</h3>
+                        <span id="audit-modal-action" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-800"></span>
+                    </div>
+                    <p id="audit-modal-meta" class="text-xs font-mono text-slate-500 mt-1"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyAuditPayloadJson()" id="audit-copy-btn"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                        Copy JSON
+                    </button>
+                    <button type="button" onclick="closeAuditPayloadModal()"
+                            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer" aria-label="Close modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Modal Body --}}
+            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                {{-- Field Diff Table --}}
+                <div id="audit-diff-section" class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Field Changes Summary</h4>
+                    <div class="rounded-xl border border-slate-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                                    <th class="py-2 px-3">Field</th>
+                                    <th class="py-2 px-3">Before</th>
+                                    <th class="py-2 px-3">After</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-diff-tbody" class="divide-y divide-slate-100 font-mono"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Raw JSON Before / After --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="audit-old-wrap" class="space-y-1.5">
+                        <span class="text-xs font-bold text-rose-600 uppercase tracking-wider block">Before (Old Values)</span>
+                        <pre id="audit-old-json" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-auto max-h-64 whitespace-pre-wrap break-words"></pre>
+                    </div>
+                    <div id="audit-new-wrap" class="space-y-1.5">
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider block">After (New Values)</span>
+                        <pre id="audit-new-json" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-auto max-h-64 whitespace-pre-wrap break-words"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAuditPayload = null;
+
+function formatAuditValue(val) {
+    if (val === undefined) return '—';
+    if (val === null) return 'null';
+    if (typeof val === 'object') return JSON.stringify(val);
+    return String(val);
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function openAuditPayloadModal(logId) {
+    const scriptEl = document.getElementById('audit-payload-' + logId);
+    if (!scriptEl) return;
+
+    try {
+        currentAuditPayload = JSON.parse(scriptEl.textContent);
+    } catch (e) {
+        return;
+    }
+
+    document.getElementById('audit-modal-action').textContent = currentAuditPayload.action || 'event';
+    document.getElementById('audit-modal-meta').textContent =
+        `${currentAuditPayload.entity} • Actor: ${currentAuditPayload.user} • IP: ${currentAuditPayload.ip} • ${currentAuditPayload.timestamp}`;
+
+    const oldObj = (currentAuditPayload.old_values && typeof currentAuditPayload.old_values === 'object') ? currentAuditPayload.old_values : {};
+    const newObj = (currentAuditPayload.new_values && typeof currentAuditPayload.new_values === 'object') ? currentAuditPayload.new_values : {};
+
+    const allKeys = Array.from(new Set([...Object.keys(oldObj), ...Object.keys(newObj)]));
+    const hasBoth = Object.keys(oldObj).length > 0 && Object.keys(newObj).length > 0;
+    const diffKeys = hasBoth
+        ? allKeys.filter(k => JSON.stringify(oldObj[k]) !== JSON.stringify(newObj[k]))
+        : allKeys;
+
+    const tbody = document.getElementById('audit-diff-tbody');
+    const keysToShow = diffKeys.length > 0 ? diffKeys : allKeys;
+
+    if (keysToShow.length > 0) {
+        document.getElementById('audit-diff-section').classList.remove('hidden');
+        tbody.innerHTML = keysToShow.map(key => {
+            const beforeVal = key in oldObj ? formatAuditValue(oldObj[key]) : '—';
+            const afterVal = key in newObj ? formatAuditValue(newObj[key]) : '—';
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(key)}</td>
+                    <td class="py-2 px-3 text-rose-700 bg-rose-50/40 break-all">${escapeHtml(beforeVal)}</td>
+                    <td class="py-2 px-3 text-emerald-700 bg-emerald-50/40 break-all">${escapeHtml(afterVal)}</td>
+                </tr>
+            `;
+        }).join('');
+    } else {
+        document.getElementById('audit-diff-section').classList.add('hidden');
+    }
+
+    const oldWrap = document.getElementById('audit-old-wrap');
+    const newWrap = document.getElementById('audit-new-wrap');
+    if (Object.keys(oldObj).length > 0) {
+        oldWrap.classList.remove('hidden');
+        document.getElementById('audit-old-json').textContent = JSON.stringify(oldObj, null, 2);
+    } else {
+        oldWrap.classList.add('hidden');
+    }
+
+    if (Object.keys(newObj).length > 0) {
+        newWrap.classList.remove('hidden');
+        document.getElementById('audit-new-json').textContent = JSON.stringify(newObj, null, 2);
+    } else {
+        newWrap.classList.add('hidden');
+    }
+
+    const copyBtn = document.getElementById('audit-copy-btn');
+    if (copyBtn) copyBtn.textContent = 'Copy JSON';
+
+    document.getElementById('audit-payload-modal').classList.remove('hidden');
+}
+
+function closeAuditPayloadModal() {
+    document.getElementById('audit-payload-modal').classList.add('hidden');
+}
+
+function copyAuditPayloadJson() {
+    if (!currentAuditPayload) return;
+    const text = JSON.stringify({
+        old_values: currentAuditPayload.old_values,
+        new_values: currentAuditPayload.new_values
+    }, null, 2);
+    navigator.clipboard?.writeText(text).then(() => {
+        const btn = document.getElementById('audit-copy-btn');
+        if (btn) {
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1500);
+        }
+    });
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAuditPayloadModal();
+});
+</script>
 @endsection

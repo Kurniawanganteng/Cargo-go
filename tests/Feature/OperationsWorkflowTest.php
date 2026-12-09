@@ -211,4 +211,23 @@ class OperationsWorkflowTest extends TestCase
         $response->assertSee('global-globe-viz');
         $response->assertSee('Transpacific Maritime');
     }
+
+    public function test_admin_audit_logs_render_inspect_payload_modal_data(): void
+    {
+        \App\Models\AuditLog::create([
+            'user_id' => $this->operator->id,
+            'action' => 'status_changed',
+            'auditable_type' => Shipment::class,
+            'auditable_id' => $this->shipment->id,
+            'old_values' => ['current_status' => 'PICKED_UP'],
+            'new_values' => ['current_status' => 'IN_TRANSIT'],
+            'ip_address' => '127.0.0.1',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('audit-logs.index'));
+        $response->assertStatus(200);
+        $response->assertSee('Inspect Payload');
+        $response->assertSee('openAuditPayloadModal');
+        $response->assertSee('audit-payload-modal');
+    }
 }
