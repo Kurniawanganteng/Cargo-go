@@ -1,0 +1,187 @@
+========================================================================
+MANUAL INSTALASI PROJECT WEB: CARGO GO (LARAVEL 12)
+Platform Manajemen & Pelacakan Pengiriman Barang Internasional
+========================================================================
+
+Halo! File ini berisi panduan lengkap cara menginstal dan menjalankan
+source code project Cargo Go di laptop/PC kamu secara lokal. Bahasanya
+dibuat simpel supaya gampang diikuti langkah demi langkah.
+
+
+------------------------------------------------------------------------
+1. PERSYARATAN ALAT (SOFTWARE YANG HARUS TERPASANG DULU)
+------------------------------------------------------------------------
+Sebelum mulai, pastikan di laptop kamu sudah terinstal:
+
+1. PHP versi 8.2 ke atas (disarankan PHP 8.2 atau 8.3).
+   -> Bisa pakai Laravel Herd, Laragon, XAMPP (versi PHP 8.2+), atau
+      instal PHP langsung.
+   -> Pastikan ekstensi PHP ini aktif di php.ini:
+      pdo_sqlite (atau pdo_mysql jika pakai MySQL), openssl, mbstring,
+      curl, fileinfo, dan zip.
+2. Composer (package manager untuk PHP/Laravel).
+3. Git (untuk mengambil source code dari GitHub).
+4. Node.js & NPM (opsional tapi disarankan, untuk build asset Vite).
+5. Postman (opsional, kalau mau mengetes REST API).
+
+Cara cek apakah sudah terpasang, buka PowerShell / Terminal lalu ketik:
+   php -v
+   composer -v
+   git --version
+   node -v
+
+
+------------------------------------------------------------------------
+2. LANGKAH INSTALASI LOKAL (PALING MUDAH - PAKAI SQLITE BAWAAN)
+------------------------------------------------------------------------
+Secara default, pengaturan project ini memakai database SQLite, jadi kamu
+tidak perlu repot membuat database di phpMyAdmin/MySQL terlebih dahulu.
+
+Ikuti urutan langkah berikut di PowerShell atau Terminal:
+
+[Langkah 1] Download / Clone Project dari GitHub
+   git clone https://github.com/Kurniawanganteng/Cargo-go.git
+   cd Cargo-go
+
+(Catatan: Kalau kamu sudah punya folder projectnya berbentuk ZIP, cukup
+ekstrak ZIP tersebut lalu buka Terminal/PowerShell di dalam foldernya.)
+
+
+[Langkah 2] Instal Library Backend (PHP / Laravel)
+   composer install
+
+Tunggu sampai proses download semua package Laravel & Sanctum selesai.
+
+
+[Langkah 3] Instal Library Frontend & Build Asset (Opsional / Disarankan)
+   npm install
+   npm run build
+
+
+[Langkah 4] Buat File Konfigurasi .env dan Generate App Key
+Salin file contoh konfigurasi menjadi file .env:
+
+- Di Windows PowerShell / CMD:
+   copy .env.example .env
+
+- Di Mac / Linux / Git Bash:
+   cp .env.example .env
+
+Setelah file .env ada, buat kunci enkripsi aplikasi dengan perintah:
+   php artisan key:generate
+
+
+[Langkah 5] Siapkan File Database SQLite
+Buat file kosong bernama database.sqlite di dalam folder database/:
+
+- Di Windows PowerShell:
+   New-Item -ItemType File -Path database\database.sqlite -Force
+
+- Di Mac / Linux / Git Bash:
+   touch database/database.sqlite
+
+(Kalau langkah ini terlewat, nanti saat migrasi Laravel akan bertanya
+"Would you like to create it? (yes/no)" -> tinggal ketik: yes)
+
+
+[Langkah 6] Buat Tabel Database & Isi Data Awal (Migrasi + Seeder)
+   php artisan migrate:fresh --seed
+
+Perintah ini otomatis membuat semua tabel database sekaligus mengisi data
+contoh seperti akun demo, data carrier, lokasi pelabuhan/bandara dunia,
+data pengiriman (shipment), dan riwayat tracking.
+
+
+[Langkah 7] Jalankan Server Lokal Laravel
+   php artisan serve
+
+Kalau berhasil, di terminal akan muncul tulisan seperti:
+   Server running on [http://127.0.0.1:8000]
+
+Buka browser (Chrome/Edge) lalu kunjungi:
+- Halaman Utama (Globe 3D) : http://localhost:8000
+- Halaman Login            : http://localhost:8000/login
+
+
+------------------------------------------------------------------------
+3. ALTERNATIF: JIKA INGIN MEMAKAI DATABASE MYSQL (XAMPP / LARAGON)
+------------------------------------------------------------------------
+Kalau kamu lebih terbiasa memakai MySQL / phpMyAdmin:
+
+1. Nyalakan Apache & MySQL di XAMPP atau Laragon.
+2. Buka phpMyAdmin, lalu buat database kosong baru, misalnya: cargogo
+3. Buka file .env di folder project, ubah bagian database menjadi:
+
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=cargogo
+   DB_USERNAME=root
+   DB_PASSWORD=
+
+   (Hapus tanda pagar '#' di depan DB_HOST sampai DB_PASSWORD, dan
+   isi DB_PASSWORD jika MySQL kamu memakai password.)
+4. Jalankan ulang migrasi & seeder:
+   php artisan migrate:fresh --seed
+5. Jalankan server:
+   php artisan serve
+
+
+------------------------------------------------------------------------
+4. ALTERNATIF: MENJALANKAN PAKAI DOCKER (JIKA SUDAH INSTAL DOCKER)
+------------------------------------------------------------------------
+Project ini sudah dilengkapi Dockerfile dan docker-compose.yml. Jika di
+komputer kamu terpasang Docker Desktop, cukup jalankan 1 perintah:
+
+   docker compose up -d --build
+
+Docker otomatis menyiapkan Apache + PHP 8.3 + MySQL 8, menjalankan
+migrasi, dan mengisi seeder. Setelah selesai, langsung buka:
+   http://localhost:8000
+
+
+------------------------------------------------------------------------
+5. AKUN DEMO UNTUK LOGIN & MENCOBA FITUR
+------------------------------------------------------------------------
+Setelah menjalankan seeder, kamu bisa langsung login menggunakan salah
+satu akun berikut (semua password-nya sama: password):
+
+1. Administrator (Akses Penuh: Dashboard, Shipments, Master Data, Audit)
+   Email    : admin@cargotrace.com
+   Password : password
+
+2. Logistics Operator (Input Pengiriman, Tracking Event, & Exception)
+   Email    : operator@cargotrace.com
+   Password : password
+
+3. Customer 1 - Acme Global Imports Inc. (Pantau Shipment Milik Sendiri)
+   Email    : customer@cargotrace.com
+   Password : password
+
+4. Customer 2 - Nordic Pacific Trading Co. (Untuk Uji Isolasi Data Customer)
+   Email    : customer2@cargotrace.com
+   Password : password
+
+
+------------------------------------------------------------------------
+6. MENGECEK TEST OTOMATIS & MENCOBA REST API DI POSTMAN
+------------------------------------------------------------------------
+A. Menjalankan Test Otomatis (PHPUnit):
+   php artisan test
+   -> Jika semua berjalan normal, seluruh test (46 tests) akan berstatus
+      PASSED.
+
+B. Mengetes REST API dengan Postman:
+   1. Pastikan server lokal sedang berjalan (php artisan serve).
+   2. Buka aplikasi Postman -> klik Import -> pilih file:
+      cargotrace_postman_collection.json (ada di folder utama project).
+   3. Klik nama collection "Cargo Go REST API" -> buka tab Variables ->
+      pastikan base_url bernilai: http://localhost:8000/api
+   4. Jalankan request "1. Authentication -> Login (Operator)" dulu agar
+      Bearer Token otomatis tersimpan.
+   5. Setelah itu, coba jalankan request lainnya seperti "List Shipments".
+
+
+========================================================================
+Selesai! Project Cargo Go sudah siap digunakan & diuji coba.
+========================================================================

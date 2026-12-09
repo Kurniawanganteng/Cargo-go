@@ -6,7 +6,7 @@
 [![Sanctum](https://img.shields.io/badge/Auth-Laravel_Sanctum-blue?style=flat)](https://laravel.com/docs/sanctum)
 [![3D Globe](https://img.shields.io/badge/3D_Globe-Globe.GL-0EA5E9?style=flat)](https://globe.gl/)
 [![Leaflet](https://img.shields.io/badge/Maps-Leaflet.js_%2B_OSM-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests](https://img.shields.io/badge/Tests-46%20Passed%20(156%20Assertions)-emerald?style=flat)](#10-testing--verification)
+[![Tests](https://img.shields.io/badge/Tests-54%20Passed%20(201%20Assertions)-emerald?style=flat)](#10-testing--verification)
 
 > **Enterprise Global Logistics Tracking & Operations Management System** built with **Laravel 12**, **Service Layer Pattern**, **Role-Based Access Control (Policies/Gates)**, **Deterministic Delay & ETA Engine**, **Append-Only Tracking History**, **Interactive 3D Network Globe (Globe.GL + Three.js)**, **Leaflet.js + OpenStreetMap**, and a **RESTful API powered by Laravel Sanctum**.
 
@@ -325,8 +325,8 @@ All seeded accounts share the default development password: `password`.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/cargo-go.git
-cd cargo-go
+git clone https://github.com/Kurniawanganteng/Cargo-go.git
+cd Cargo-go
 
 # 2. Install PHP dependencies
 composer install
@@ -363,7 +363,7 @@ Cargo Go ships with a production-ready `Dockerfile` (`php:8.3-apache`), `docker/
 
 ## 10. Testing & Verification
 
-The test suite includes **46 automated tests with 156 assertions (100% passing)** covering:
+The test suite includes **54 automated tests with 201 assertions (100% passing)** covering:
 - **Public 3D Globe Home Page & Privacy Guard:** 3D globe container, international hubs/carriers rendering on `/`, and sanitized public waybill lookup without exposing customer identity or manifest notes.
 - **Web & API Auth:** Login, invalid credentials, customer registration, logout, Sanctum token generation, and 401 guard.
 - **Multi-Tenant Customer Isolation:** Customer A is blocked (HTTP 403) from inspecting Customer B's shipment in both Web and API.
@@ -410,7 +410,7 @@ php artisan test
 
 ## 13. Architecture Reference & Design Summary
 
-For deeper architectural explanations (Service Layer breakdown, state machine guarantees, multi-tenant isolation flow, and exception/notification lifecycle), see [`ARCHITECTURE_GUIDE.md`](file:///C:/Users/USER/.gemini/antigravity/scratch/cargotrace/ARCHITECTURE_GUIDE.md).
+For deeper architectural explanations (Service Layer breakdown, state machine guarantees, multi-tenant isolation flow, and exception/notification lifecycle), see [ARCHITECTURE_GUIDE.md](./ARCHITECTURE_GUIDE.md).
 
 ### Quick Engineering Summary
 1. **Business Logic Encapsulation:** Controllers remain thin HTTP orchestrators; validation lives in Form Requests, authorization in Policies, and domain rules/transactions inside `app/Services/`.
