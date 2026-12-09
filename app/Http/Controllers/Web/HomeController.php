@@ -7,6 +7,7 @@ use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
 use App\Services\EtaService;
+use App\Services\RouteGeometryService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,6 +15,7 @@ class HomeController extends Controller
 {
     public function __construct(
         private readonly EtaService $etaService,
+        private readonly RouteGeometryService $routeGeometry,
     ) {}
 
     /**
@@ -106,24 +108,50 @@ class HomeController extends Controller
             'lng' => (float) $loc->longitude,
         ])->values();
 
-        // Sanitized active freight lane arcs from live shipments (aggregate telemetry only, no customer PII)
-        $networkLanes = Shipment::with(['origin', 'destination', 'carrier'])
+        $hubCoords = $locations->keyBy('code')->map(fn ($loc) => [
+            'lat' => (float) $loc->latitude,
+            'lng' => (float) $loc->longitude,
+        ]);
+
+        $corridors = collect($corridors)->map(function ($c) use ($hubCoords) {
+            $orig = $hubCoords->get($c['origin_code']);
+            $dest = $hubCoords->get($c['destination_code']);
+            $c['route_points'] = ($orig && $dest)
+                ? $this->routeGeometry->buildRoutePoints([$orig, $dest], $c['mode'], false)
+                : [];
+            return $c;
+        })->values()->all();
+
+        // Sanitized active freight lane arcs/paths from live shipments (aggregate telemetry only, no customer PII)
+        $networkLanes = Shipment::with(['origin', 'destination', 'carrier', 'trackingEvents'])
             ->whereHas('origin')
             ->whereHas('destination')
             ->latest()
             ->take(12)
             ->get()
-            ->map(fn ($s) => [
-                'origin_code' => $s->origin->code,
-                'destination_code' => $s->destination->code,
-                'origin_lat' => (float) $s->origin->latitude,
-                'origin_lng' => (float) $s->origin->longitude,
-                'dest_lat' => (float) $s->destination->latitude,
-                'dest_lng' => (float) $s->destination->longitude,
-                'mode' => $s->carrier?->type?->value ?? 'SEA',
-                'status' => $s->current_status->value,
-                'is_delayed' => (bool) $s->is_delayed,
-            ])
+            ->map(function ($s) {
+                $mode = $s->carrier?->type?->value ?? 'SEA';
+                $anchors = [
+                    ['lat' => (float) $s->origin->latitude, 'lng' => (float) $s->origin->longitude],
+                ];
+                foreach ($s->trackingEvents->filter(fn ($ev) => $ev->coordinates !== null) as $ev) {
+                    $anchors[] = ['lat' => (float) $ev->coordinates['lat'], 'lng' => (float) $ev->coordinates['lng']];
+                }
+                $anchors[] = ['lat' => (float) $s->destination->latitude, 'lng' => (float) $s->destination->longitude];
+
+                return [
+                    'origin_code' => $s->origin->code,
+                    'destination_code' => $s->destination->code,
+                    'origin_lat' => (float) $s->origin->latitude,
+                    'origin_lng' => (float) $s->origin->longitude,
+                    'dest_lat' => (float) $s->destination->latitude,
+                    'dest_lng' => (float) $s->destination->longitude,
+                    'mode' => $mode,
+                    'status' => $s->current_status->value,
+                    'is_delayed' => (bool) $s->is_delayed,
+                    'route_points' => $this->routeGeometry->buildRoutePoints($anchors, $mode, false),
+                ];
+            })
             ->values();
 
         // Quick-track suggestion chips (public waybill identifiers only)
@@ -148,13 +176,35 @@ class HomeController extends Controller
                 ->first();
 
             if ($shipment) {
+                $carrierType = $shipment->carrier?->type?->value ?? 'SEA';
+                $trackedWaypoints = $shipment->trackingEvents
+                    ->filter(fn ($ev) => $ev->coordinates !== null)
+                    ->map(fn ($ev) => [
+                        'lat' => (float) $ev->coordinates['lat'],
+                        'lng' => (float) $ev->coordinates['lng'],
+                        'location' => $ev->location?->name ?? $ev->custom_location_name ?? 'Transit Checkpoint',
+                        'status' => $ev->status->label(),
+                    ])
+                    ->values();
+
+                $trackedAnchors = [];
+                if ($shipment->origin?->latitude && $shipment->origin?->longitude) {
+                    $trackedAnchors[] = ['lat' => (float) $shipment->origin->latitude, 'lng' => (float) $shipment->origin->longitude];
+                }
+                foreach ($trackedWaypoints as $wp) {
+                    $trackedAnchors[] = ['lat' => $wp['lat'], 'lng' => $wp['lng']];
+                }
+                if ($shipment->destination?->latitude && $shipment->destination?->longitude) {
+                    $trackedAnchors[] = ['lat' => (float) $shipment->destination->latitude, 'lng' => (float) $shipment->destination->longitude];
+                }
+
                 $trackedShipment = [
                     'shipment_number' => $shipment->shipment_number,
                     'status' => $shipment->current_status->value,
                     'status_label' => $shipment->current_status->label(),
                     'progress' => $this->etaService->calculateProgress($shipment),
                     'carrier_name' => $shipment->carrier?->name ?? 'Assigned Carrier',
-                    'carrier_type' => $shipment->carrier?->type?->value ?? 'SEA',
+                    'carrier_type' => $carrierType,
                     'origin' => $shipment->origin ? [
                         'name' => $shipment->origin->name,
                         'code' => $shipment->origin->code,
@@ -175,15 +225,8 @@ class HomeController extends Controller
                     'estimated_arrival' => $shipment->estimated_arrival?->format('M d, Y · H:i'),
                     'is_delayed' => (bool) $shipment->is_delayed,
                     'delay_hours' => $shipment->delay_hours ? (int) round((float) $shipment->delay_hours) : null,
-                    'waypoints' => $shipment->trackingEvents
-                        ->filter(fn ($ev) => $ev->coordinates !== null)
-                        ->map(fn ($ev) => [
-                            'lat' => (float) $ev->coordinates['lat'],
-                            'lng' => (float) $ev->coordinates['lng'],
-                            'location' => $ev->location?->name ?? $ev->custom_location_name ?? 'Transit Checkpoint',
-                            'status' => $ev->status->label(),
-                        ])
-                        ->values(),
+                    'waypoints' => $trackedWaypoints,
+                    'route_points' => $this->routeGeometry->buildRoutePoints($trackedAnchors, $carrierType, false),
                     'events' => $shipment->trackingEvents
                         ->sortByDesc('occurred_at')
                         ->take(5)

@@ -36,9 +36,11 @@ class ShipmentSeeder extends Seeder
         $evergreen = Carrier::where('code', 'EGLV')->first();
         $emirates = Carrier::where('code', 'EK')->first();
         $dhl = Carrier::where('code', 'DHL')->first();
+        $dbs = Carrier::where('code', 'DBS')->first();
 
         $singapore = Location::where('code', 'SGSIN')->first();
         $rotterdam = Location::where('code', 'NLRTM')->first();
+        $hamburg = Location::where('code', 'DEHAM')->first();
         $shanghai = Location::where('code', 'CNSHA')->first();
         $losAngeles = Location::where('code', 'USLAX')->first();
         $jakarta = Location::where('code', 'IDTPP')->first();
@@ -449,6 +451,56 @@ class ShipmentSeeder extends Seeder
             'description' => 'Loaded at Shanghai bulk terminal.',
             'occurred_at' => $now->copy()->subDays(3),
         ]);
+
+        // =========================================================================
+        // SHIPMENT 8: IN_TRANSIT (European Overland Freight - LAND) - Customer 1
+        // =========================================================================
+        if ($dbs && $hamburg) {
+            $s8 = Shipment::create([
+                'shipment_number' => 'CT-20261114-LND008',
+                'customer_id' => $customer1->id,
+                'carrier_id' => $dbs->id,
+                'origin_id' => $rotterdam->id,
+                'destination_id' => $hamburg->id,
+                'current_status' => ShipmentStatus::IN_TRANSIT,
+                'cargo_type' => 'GENERAL',
+                'weight_kg' => 14200.00,
+                'volume_cbm' => 38.500,
+                'expected_departure' => $now->copy()->subHours(18),
+                'actual_departure' => $now->copy()->subHours(18),
+                'expected_arrival' => $now->copy()->addHours(10),
+                'estimated_arrival' => $now->copy()->addHours(10),
+                'is_delayed' => false,
+                'notes' => 'Pan-European express rail/truck corridor via Ruhr intermodal hub.',
+            ]);
+
+            $s8->items()->create([
+                'description' => 'Precision Hydraulic Valve Assemblies',
+                'quantity' => 36,
+                'unit' => 'europallets',
+                'weight_kg' => 14200.00,
+            ]);
+
+            $s8->trackingEvents()->create([
+                'created_by' => $operator->id,
+                'status' => ShipmentStatus::PICKED_UP,
+                'location_id' => $rotterdam->id,
+                'latitude' => $rotterdam->latitude,
+                'longitude' => $rotterdam->longitude,
+                'description' => 'Dispatched by DB Schenker intermodal convoy from Rotterdam.',
+                'occurred_at' => $now->copy()->subHours(18),
+            ]);
+
+            $s8->trackingEvents()->create([
+                'created_by' => $operator->id,
+                'status' => ShipmentStatus::IN_TRANSIT,
+                'custom_location_name' => 'Dortmund Intermodal Hub (A1/A40)',
+                'latitude' => 51.5136000,
+                'longitude' => 7.4653000,
+                'description' => 'Cleared Rhine-Ruhr corridor checkpoint heading northeast toward Hamburg.',
+                'occurred_at' => $now->copy()->subHours(7),
+            ]);
+        }
 
         // =========================================================================
         // AUDIT LOGS

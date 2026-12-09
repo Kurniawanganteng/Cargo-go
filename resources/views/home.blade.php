@@ -835,7 +835,7 @@
                             updateInspector('COUNTRY / TERRITORY', item.name, 'Select any port or air hub beacon within this region to inspect terminal telemetry.');
                         }
                     })
-                    // Great-Circle Freight Arcs
+                    // Great-Circle Air Freight Arcs
                     .arcStartLat(d => Number(d.startLat))
                     .arcStartLng(d => Number(d.startLng))
                     .arcEndLat(d => Number(d.endLat))
@@ -857,6 +857,27 @@
                     `)
                     .onArcClick(arc => {
                         updateInspector(arc.mode + ' CORRIDOR', arc.label, arc.route + (arc.transit ? ` (${arc.transit})` : ''));
+                    })
+                    // Surface Maritime Sea-Lanes & Overland Corridors (never cut across continents)
+                    .pathPoints('coords')
+                    .pathPointLat(p => p[0])
+                    .pathPointLng(p => p[1])
+                    .pathPointAlt(() => 0.008)
+                    .pathColor(d => d.color)
+                    .pathStroke(d => d.tracked ? 2.4 : 1.5)
+                    .pathDashLength(0.08)
+                    .pathDashGap(0.03)
+                    .pathDashAnimateTime(4500)
+                    .pathLabel(d => `
+                        <div style="background:rgba(10,17,32,0.92);border:1px solid rgba(148,163,184,0.3);border-radius:10px;padding:10px 12px;color:#fff;font-family:Inter,sans-serif;min-width:200px;">
+                            <span style="font-size:9px;font-weight:700;letter-spacing:.08em;color:${d.mode === 'LAND' ? '#A5B4FC' : '#34D399'};text-transform:uppercase;">${d.mode} CORRIDOR</span>
+                            <strong style="display:block;font-size:13px;margin-top:2px;">${d.label}</strong>
+                            <span style="display:block;font-family:JetBrains Mono,monospace;font-size:11px;color:#CBD5E1;margin-top:2px;">${d.route}</span>
+                            ${d.transit ? `<span style="display:inline-block;margin-top:5px;font-size:10px;color:#34D399;font-family:JetBrains Mono,monospace;">Transit: ${d.transit}</span>` : ''}
+                        </div>
+                    `)
+                    .onPathClick(p => {
+                        updateInspector(p.mode + ' CORRIDOR', p.label, p.route + (p.transit ? ` (${p.transit})` : ''));
                     });
 
                 const controls = worldGlobe.controls();
@@ -978,6 +999,7 @@
             hubs.forEach(h => { hubByCode[h.code] = h; });
 
             const arcs = [];
+            const paths = [];
             const activeCorridors = currentCorridorId === 'all'
                 ? corridors
                 : corridors.filter(c => c.id === currentCorridorId);
@@ -986,53 +1008,91 @@
                 const orig = hubByCode[c.origin_code];
                 const dest = hubByCode[c.destination_code];
                 if (!orig || !dest) return;
-                arcs.push({
-                    startLat: orig.lat,
-                    startLng: orig.lng,
-                    endLat: dest.lat,
-                    endLng: dest.lng,
-                    mode: c.mode,
-                    label: c.name,
-                    route: c.route,
-                    transit: c.transit,
-                    tracked: false,
-                    colors: modeArcColors(c.mode),
-                });
+                if (c.mode !== 'AIR' && c.route_points && c.route_points.length >= 2) {
+                    paths.push({
+                        coords: c.route_points.map(pt => [Number(pt.lat), Number(pt.lng)]),
+                        mode: c.mode,
+                        label: c.name,
+                        route: c.route,
+                        transit: c.transit,
+                        tracked: false,
+                        color: c.mode === 'LAND' ? 'rgba(129, 140, 248, 0.92)' : 'rgba(16, 185, 129, 0.92)',
+                    });
+                } else {
+                    arcs.push({
+                        startLat: orig.lat,
+                        startLng: orig.lng,
+                        endLat: dest.lat,
+                        endLng: dest.lng,
+                        mode: c.mode,
+                        label: c.name,
+                        route: c.route,
+                        transit: c.transit,
+                        tracked: false,
+                        colors: modeArcColors(c.mode),
+                    });
+                }
             });
 
             if (showLanes && currentCorridorId === 'all') {
                 liveLanes.forEach(l => {
-                    arcs.push({
-                        startLat: l.origin_lat,
-                        startLng: l.origin_lng,
-                        endLat: l.dest_lat,
-                        endLng: l.dest_lng,
-                        mode: l.mode,
-                        label: `Active ${l.mode} Lane`,
-                        route: `${l.origin_code} → ${l.destination_code}`,
-                        transit: l.is_delayed ? 'Delayed ETA' : 'On Schedule',
-                        tracked: false,
-                        colors: modeArcColors(l.mode, l.is_delayed, false),
-                    });
+                    if (l.mode !== 'AIR' && l.route_points && l.route_points.length >= 2) {
+                        paths.push({
+                            coords: l.route_points.map(pt => [Number(pt.lat), Number(pt.lng)]),
+                            mode: l.mode,
+                            label: `Active ${l.mode} Lane`,
+                            route: `${l.origin_code} → ${l.destination_code}`,
+                            transit: l.is_delayed ? 'Delayed ETA' : 'On Schedule',
+                            tracked: false,
+                            color: l.is_delayed ? 'rgba(245, 158, 11, 0.9)' : (l.mode === 'LAND' ? 'rgba(129, 140, 248, 0.85)' : 'rgba(56, 189, 248, 0.82)'),
+                        });
+                    } else {
+                        arcs.push({
+                            startLat: l.origin_lat,
+                            startLng: l.origin_lng,
+                            endLat: l.dest_lat,
+                            endLng: l.dest_lng,
+                            mode: l.mode,
+                            label: `Active ${l.mode} Lane`,
+                            route: `${l.origin_code} → ${l.destination_code}`,
+                            transit: l.is_delayed ? 'Delayed ETA' : 'On Schedule',
+                            tracked: false,
+                            colors: modeArcColors(l.mode, l.is_delayed, false),
+                        });
+                    }
                 });
             }
 
             if (trackedShipment && trackedShipment.origin && trackedShipment.destination) {
-                arcs.push({
-                    startLat: trackedShipment.origin.lat,
-                    startLng: trackedShipment.origin.lng,
-                    endLat: trackedShipment.destination.lat,
-                    endLng: trackedShipment.destination.lng,
-                    mode: trackedShipment.carrier_type || 'WAYBILL',
-                    label: `Waybill ${trackedShipment.shipment_number}`,
-                    route: `${trackedShipment.origin.code} → ${trackedShipment.destination.code}`,
-                    transit: `${trackedShipment.status_label} (${trackedShipment.progress}%)`,
-                    tracked: true,
-                    colors: modeArcColors(trackedShipment.carrier_type, trackedShipment.is_delayed, true),
-                });
+                const tMode = trackedShipment.carrier_type || 'SEA';
+                if (tMode !== 'AIR' && trackedShipment.route_points && trackedShipment.route_points.length >= 2) {
+                    paths.push({
+                        coords: trackedShipment.route_points.map(pt => [Number(pt.lat), Number(pt.lng)]),
+                        mode: tMode,
+                        label: `Waybill ${trackedShipment.shipment_number}`,
+                        route: `${trackedShipment.origin.code} → ${trackedShipment.destination.code}`,
+                        transit: `${trackedShipment.status_label} (${trackedShipment.progress}%)`,
+                        tracked: true,
+                        color: 'rgba(251, 191, 36, 0.98)',
+                    });
+                } else {
+                    arcs.push({
+                        startLat: trackedShipment.origin.lat,
+                        startLng: trackedShipment.origin.lng,
+                        endLat: trackedShipment.destination.lat,
+                        endLng: trackedShipment.destination.lng,
+                        mode: trackedShipment.carrier_type || 'WAYBILL',
+                        label: `Waybill ${trackedShipment.shipment_number}`,
+                        route: `${trackedShipment.origin.code} → ${trackedShipment.destination.code}`,
+                        transit: `${trackedShipment.status_label} (${trackedShipment.progress}%)`,
+                        tracked: true,
+                        colors: modeArcColors(trackedShipment.carrier_type, trackedShipment.is_delayed, true),
+                    });
+                }
             }
 
             worldGlobe.arcsData(arcs);
+            worldGlobe.pathsData(paths);
         }
 
         function setGlobeStyle(style) {

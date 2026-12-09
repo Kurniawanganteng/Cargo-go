@@ -11,6 +11,7 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\EtaService;
+use App\Services\RouteGeometryService;
 use App\Services\ShipmentService;
 use App\Services\TrackingService;
 use App\Services\WeatherService;
@@ -26,6 +27,7 @@ class ShipmentController extends Controller
         private readonly TrackingService $trackingService,
         private readonly WeatherService $weatherService,
         private readonly EtaService $etaService,
+        private readonly RouteGeometryService $routeGeometry,
     ) {}
 
     /**
@@ -101,8 +103,29 @@ class ShipmentController extends Controller
         $weather = $weatherCoords ? $this->weatherService->getWeather($weatherCoords['lat'], $weatherCoords['lng']) : null;
         $progress = $this->etaService->calculateProgress($shipment);
 
-        // Map data structure for Leaflet / Google Maps
+        $waypoints = $timeline->filter(fn($event) => $event->coordinates !== null)->map(fn($event) => [
+            'name' => $event->location_name,
+            'status' => $event->status?->value ?? $event->status,
+            'lat' => (float) $event->coordinates['lat'],
+            'lng' => (float) $event->coordinates['lng'],
+            'occurred_at' => $event->occurred_at?->format('Y-m-d H:i'),
+        ])->values()->toArray();
+
+        $carrierType = $shipment->carrier?->type?->value ?? 'SEA';
+        $anchors = [];
+        if ($shipment->origin?->latitude && $shipment->origin?->longitude) {
+            $anchors[] = ['lat' => (float) $shipment->origin->latitude, 'lng' => (float) $shipment->origin->longitude];
+        }
+        foreach ($waypoints as $wp) {
+            $anchors[] = ['lat' => $wp['lat'], 'lng' => $wp['lng']];
+        }
+        if ($shipment->destination?->latitude && $shipment->destination?->longitude) {
+            $anchors[] = ['lat' => (float) $shipment->destination->latitude, 'lng' => (float) $shipment->destination->longitude];
+        }
+
+        // Map data structure for Leaflet
         $mapData = [
+            'carrier_type' => $carrierType,
             'origin' => $shipment->origin ? [
                 'name' => $shipment->origin->name,
                 'lat' => (float) $shipment->origin->latitude,
@@ -114,13 +137,8 @@ class ShipmentController extends Controller
                 'lng' => (float) $shipment->destination->longitude,
             ] : null,
             'current' => $coords,
-            'waypoints' => $timeline->filter(fn($event) => $event->coordinates !== null)->map(fn($event) => [
-                'name' => $event->location_name,
-                'status' => $event->status?->value ?? $event->status,
-                'lat' => $event->coordinates['lat'],
-                'lng' => $event->coordinates['lng'],
-                'occurred_at' => $event->occurred_at?->format('Y-m-d H:i'),
-            ])->values()->toArray(),
+            'waypoints' => $waypoints,
+            'route_points' => $this->routeGeometry->buildRoutePoints($anchors, $carrierType, true),
         ];
 
         $trackingEvents = $timeline;

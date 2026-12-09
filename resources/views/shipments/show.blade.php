@@ -557,9 +557,17 @@ document.addEventListener('DOMContentLoaded', function() {
         routePoints.push([destLat, destLng]);
     }
 
-    // Polyline
-    if (routePoints.length > 1) {
-        L.polyline(routePoints, {color: '#0F172A', weight: 2, opacity: 0.6, dashArray: '8 4'}).addTo(map);
+    // Polyline (mode-aware sea-lane, great-circle air arc, or overland corridor)
+    const modePolyPoints = (mapConfig.route_points && mapConfig.route_points.length >= 2)
+        ? mapConfig.route_points.map(function(pt) { return [parseFloat(pt.lat), parseFloat(pt.lng)]; })
+        : routePoints;
+
+    if (modePolyPoints.length > 1) {
+        modePolyPoints.forEach(function(pt) { allPoints.push(pt); });
+        const cType = mapConfig.carrier_type || 'SEA';
+        const lineColor = cType === 'AIR' ? '#0EA5E9' : (cType === 'LAND' ? '#4F46E5' : '#0284C7');
+        const lineDash = cType === 'AIR' ? '4, 6' : (cType === 'LAND' ? null : '8, 4');
+        L.polyline(modePolyPoints, {color: lineColor, weight: 2.5, opacity: 0.8, dashArray: lineDash}).addTo(map);
     }
 
     // Fit bounds

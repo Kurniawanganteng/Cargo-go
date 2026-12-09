@@ -345,11 +345,19 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="h-3 w-3 rounded-full bg-sky-500 border border-white"></span>
-                    <span>In-Transit Active Vessel / Plane Checkpoint</span>
+                    <span>Active Vessel / Plane / Truck</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-4 h-0.5 bg-slate-700 inline-block border-t-2 border-dashed border-slate-700"></span>
-                    <span>Geodesic Transit Corridor Path</span>
+                    <span class="w-4 h-0.5 border-t-2 border-dashed border-[#0284C7] inline-block"></span>
+                    <span>Ocean Sea Lane (SEA)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-0.5 border-t-2 border-dotted border-[#0EA5E9] inline-block"></span>
+                    <span>Great-Circle Air Route (AIR)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-0.5 bg-indigo-600 inline-block"></span>
+                    <span>Overland Freight Corridor (LAND)</span>
                 </div>
             </div>
         </div>
@@ -601,25 +609,33 @@ function renderShipmentsOnMap(shipments) {
         const origLat = parseFloat(s.origin.lat);
         const origLng = parseFloat(s.origin.lng);
 
-        // Build unwrapped route coordinates so Transpacific corridors cross the Date Line cleanly
-        const routePoints = [[origLat, origLng]];
-        bounds.push([origLat, origLng]);
-
-        let prevLng = origLng;
-        if (s.waypoints && s.waypoints.length > 0) {
-            s.waypoints.forEach(wp => {
-                const wpLat = parseFloat(wp.lat);
-                const wpLng = unwrapLng(wp.lng, prevLng);
-                routePoints.push([wpLat, wpLng]);
-                bounds.push([wpLat, wpLng]);
-                prevLng = wpLng;
-            });
+        // Use mode-aware precomputed route_points (SEA ocean lanes, AIR great-circle, LAND highways)
+        let routePoints = [];
+        if (s.route_points && s.route_points.length >= 2) {
+            routePoints = s.route_points.map(pt => [parseFloat(pt.lat), parseFloat(pt.lng)]);
+            routePoints.forEach(pt => bounds.push(pt));
+        } else {
+            routePoints = [[origLat, origLng]];
+            bounds.push([origLat, origLng]);
+            let prevLng = origLng;
+            if (s.waypoints && s.waypoints.length > 0) {
+                s.waypoints.forEach(wp => {
+                    const wpLat = parseFloat(wp.lat);
+                    const wpLng = unwrapLng(wp.lng, prevLng);
+                    routePoints.push([wpLat, wpLng]);
+                    bounds.push([wpLat, wpLng]);
+                    prevLng = wpLng;
+                });
+            }
+            const fallbackDestLat = parseFloat(s.destination.lat);
+            const fallbackDestLng = unwrapLng(s.destination.lng, prevLng);
+            routePoints.push([fallbackDestLat, fallbackDestLng]);
+            bounds.push([fallbackDestLat, fallbackDestLng]);
         }
 
-        const destLat = parseFloat(s.destination.lat);
-        const destLng = unwrapLng(s.destination.lng, prevLng);
-        routePoints.push([destLat, destLng]);
-        bounds.push([destLat, destLng]);
+        const destCoord = routePoints[routePoints.length - 1];
+        const destLat = destCoord[0];
+        const destLng = destCoord[1];
 
         // Origin Marker (Green)
         const originMarker = L.circleMarker([origLat, origLng], {
@@ -638,7 +654,7 @@ function renderShipmentsOnMap(shipments) {
             </div>
         `);
 
-        // Destination Marker (Red) placed at unwrapped coordinate
+        // Destination Marker (Red) placed at unwrapped route end coordinate
         const destMarker = L.circleMarker([destLat, destLng], {
             radius: 6,
             fillColor: '#EF4444',
@@ -649,34 +665,43 @@ function renderShipmentsOnMap(shipments) {
         }).addTo(mapLayersGroup);
         destMarker.bindPopup(`
             <div class="p-3 text-xs" style="font-family:Inter,sans-serif">
-                <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">Destination Port</span>
+                <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">Destination Terminal</span>
                 <strong class="text-slate-900 text-sm block mt-0.5">${s.destination.name} (${s.destination.code})</strong>
                 <span class="text-slate-500">${s.destination.city}, ${s.destination.country}</span>
             </div>
         `);
 
-        // Route Polyline
-        const lineColor = s.is_delayed ? '#F59E0B' : (s.status === 'DELIVERED' ? '#10B981' : '#0F172A');
-        const lineDash = s.status === 'DELIVERED' ? null : '6, 6';
+        // Mode-aware Route Polyline (SEA ocean lanes, AIR flight arcs, LAND highways)
+        const modeColors = {
+            SEA: '#0284C7',
+            AIR: '#0EA5E9',
+            LAND: '#4F46E5'
+        };
+        const lineColor = s.is_delayed ? '#F59E0B' : (s.status === 'DELIVERED' ? '#10B981' : (modeColors[s.carrier_type] || '#0F172A'));
+        const lineDash = s.carrier_type === 'AIR' ? '4, 6' : (s.carrier_type === 'LAND' || s.status === 'DELIVERED' ? null : '7, 5');
 
         L.polyline(routePoints, {
             color: lineColor,
-            weight: 2.5,
-            opacity: 0.7,
+            weight: s.carrier_type === 'LAND' ? 3 : 2.5,
+            opacity: 0.8,
             dashArray: lineDash
         }).addTo(mapLayersGroup);
 
-        // Vessel / Cargo Current Telemetry Marker
+        // Vessel / Aircraft / Truck Current Telemetry Marker
         if (s.current && s.current.lat && s.current.lng) {
             const curLat = parseFloat(s.current.lat);
             const curLng = unwrapLng(s.current.lng, origLng);
             bounds.push([curLat, curLng]);
 
-            // Clean vector icon for Sea vs Air vs Land
-            const isAir = (s.carrier_type === 'AIR');
-            const vehicleSvg = isAir
-                ? `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`
-                : `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1"/><path d="M4 18L2.5 13h19l-1.5 5H4z"/><path d="M6 13V8h12v5"/><path d="M9 8V5h6v3"/></svg>`;
+            // Distinct vector icon for Sea (Ship) vs Air (Plane) vs Land (Truck)
+            let vehicleSvg;
+            if (s.carrier_type === 'AIR') {
+                vehicleSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`;
+            } else if (s.carrier_type === 'LAND') {
+                vehicleSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`;
+            } else {
+                vehicleSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1"/><path d="M4 18L2.5 13h19l-1.5 5H4z"/><path d="M6 13V8h12v5"/><path d="M9 8V5h6v3"/></svg>`;
+            }
 
             const markerBg = s.is_delayed ? '#B45309' : '#0F172A';
             const markerBorder = s.is_delayed ? '#F59E0B' : '#38BDF8';

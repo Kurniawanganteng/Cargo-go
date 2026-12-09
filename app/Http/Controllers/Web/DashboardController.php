@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
+use App\Services\EtaService;
 use App\Services\ExceptionService;
+use App\Services\RouteGeometryService;
 use App\Services\ShipmentService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,6 +16,8 @@ class DashboardController extends Controller
     public function __construct(
         private readonly ShipmentService $shipmentService,
         private readonly ExceptionService $exceptionService,
+        private readonly RouteGeometryService $routeGeometry,
+        private readonly EtaService $etaService,
     ) {}
 
     /**
@@ -41,40 +45,53 @@ class DashboardController extends Controller
             ->when($customerId, fn($query) => $query->forCustomer($customerId))
             ->get()
             ->map(function ($s) {
+                $carrierType = $s->carrier?->type?->value ?? 'SEA';
+                $waypoints = $s->trackingEvents
+                    ->filter(fn($e) => $e->coordinates !== null)
+                    ->map(fn($e) => [
+                        'lat' => (float) $e->coordinates['lat'],
+                        'lng' => (float) $e->coordinates['lng'],
+                        'name' => $e->location_name,
+                        'status' => $e->status->label(),
+                        'date' => $e->occurred_at ? $e->occurred_at->format('M d, H:i') : '',
+                    ])->values()->toArray();
+
+                $anchors = [];
+                if ($s->origin?->latitude && $s->origin?->longitude) {
+                    $anchors[] = ['lat' => (float) $s->origin->latitude, 'lng' => (float) $s->origin->longitude];
+                }
+                foreach ($waypoints as $wp) {
+                    $anchors[] = ['lat' => (float) $wp['lat'], 'lng' => (float) $wp['lng']];
+                }
+                if ($s->destination?->latitude && $s->destination?->longitude) {
+                    $anchors[] = ['lat' => (float) $s->destination->latitude, 'lng' => (float) $s->destination->longitude];
+                }
+
+                $routePoints = $this->routeGeometry->buildRoutePoints($anchors, $carrierType, true);
+
                 $latestEvent = $s->trackingEvents->last();
                 $currentCoord = null;
+                $hasMidWaypoint = $latestEvent?->coordinates
+                    && $s->origin?->latitude
+                    && (abs((float) $latestEvent->coordinates['lat'] - (float) $s->origin->latitude) > 0.25
+                        || abs((float) $latestEvent->coordinates['lng'] - (float) $s->origin->longitude) > 0.25);
 
-                if ($latestEvent?->coordinates) {
+                if ($s->current_status->value === 'DELIVERED' && $s->destination?->latitude) {
+                    $currentCoord = [
+                        'lat' => (float) $s->destination->latitude,
+                        'lng' => (float) $s->destination->longitude,
+                    ];
+                } elseif (in_array($s->current_status->value, ['CREATED', 'BOOKED'], true) && $s->origin?->latitude) {
+                    $currentCoord = [
+                        'lat' => (float) $s->origin->latitude,
+                        'lng' => (float) $s->origin->longitude,
+                    ];
+                } elseif ($hasMidWaypoint) {
                     $currentCoord = $latestEvent->coordinates;
-                } elseif ($s->origin?->latitude && $s->destination?->latitude) {
-                    if ($s->current_status->value === 'DELIVERED') {
-                        $currentCoord = [
-                            'lat' => (float) $s->destination->latitude,
-                            'lng' => (float) $s->destination->longitude,
-                        ];
-                    } elseif ($s->current_status->value === 'CREATED' || $s->current_status->value === 'BOOKED') {
-                        $currentCoord = [
-                            'lat' => (float) $s->origin->latitude,
-                            'lng' => (float) $s->origin->longitude,
-                        ];
-                    } else {
-                        // In Transit position (interpolated halfway, handling Pacific antimeridian)
-                        $origLng = (float) $s->origin->longitude;
-                        $destLng = (float) $s->destination->longitude;
-                        if (abs($destLng - $origLng) > 180) {
-                            $destLng += ($destLng > $origLng) ? -360 : 360;
-                        }
-                        $midLng = ($origLng + $destLng) / 2;
-                        if ($midLng > 180) {
-                            $midLng -= 360;
-                        } elseif ($midLng < -180) {
-                            $midLng += 360;
-                        }
-                        $currentCoord = [
-                            'lat' => ((float) $s->origin->latitude + (float) $s->destination->latitude) / 2,
-                            'lng' => $midLng,
-                        ];
-                    }
+                } elseif (!empty($routePoints)) {
+                    // Place active vessel/aircraft/truck along its realistic SEA/AIR/LAND path instead of cutting across land
+                    $ratio = max(0.25, min(0.75, $this->etaService->calculateProgress($s) / 100));
+                    $currentCoord = $this->routeGeometry->samplePointAlongPath($routePoints, $ratio);
                 }
 
                 return [
@@ -84,8 +101,8 @@ class DashboardController extends Controller
                     'status_label' => $s->current_status->label(),
                     'carrier' => $s->carrier?->name ?? 'Carrier',
                     'carrier_code' => $s->carrier?->code ?? '',
-                    'carrier_type' => $s->carrier?->type?->value ?? 'SEA',
-                    'carrier_icon' => $s->carrier?->type?->value ?? 'SEA',
+                    'carrier_type' => $carrierType,
+                    'carrier_icon' => $carrierType,
                     'customer' => $s->customer?->name ?? 'Customer',
                     'is_delayed' => (bool) $s->is_delayed,
                     'delay_hours' => $s->delay_hours ? (float) $s->delay_hours : null,
@@ -109,15 +126,8 @@ class DashboardController extends Controller
                         'lng' => (float) $s->destination->longitude,
                     ] : null,
                     'current' => $currentCoord,
-                    'waypoints' => $s->trackingEvents
-                        ->filter(fn($e) => $e->coordinates !== null)
-                        ->map(fn($e) => [
-                            'lat' => $e->coordinates['lat'],
-                            'lng' => $e->coordinates['lng'],
-                            'name' => $e->location_name,
-                            'status' => $e->status->label(),
-                            'date' => $e->occurred_at ? $e->occurred_at->format('M d, H:i') : '',
-                        ])->values()->toArray(),
+                    'waypoints' => $waypoints,
+                    'route_points' => $routePoints,
                     'url' => route('shipments.show', $s),
                 ];
             })
